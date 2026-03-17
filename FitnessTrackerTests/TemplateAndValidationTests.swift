@@ -1,0 +1,221 @@
+import SwiftData
+import XCTest
+@testable import FitnessTracker
+
+@MainActor
+final class TemplateAndValidationTests: XCTestCase {
+    func testTemplateSaveAndQuickAddUsePersistedTemplate() throws {
+        let container = try TestContainerFactory.makeContainer()
+        let context = container.mainContext
+        let templateService = TemplatePersistenceService(modelContext: context)
+        try templateService.seedTemplatesIfNeeded()
+
+        try templateService.saveTemplate(
+            type: .push,
+            drafts: [
+                TemplateExerciseDraft(exerciseName: "Custom Press", weightText: "42,5", setsText: "4", repsText: "10", order: 0)
+            ]
+        )
+
+        let viewModel = WorkoutCreationViewModel(modelContext: context, initialDate: Date())
+        viewModel.chooseMode(.quickAdd)
+        viewModel.prepareEditor(for: .push)
+
+        let editor = try XCTUnwrap(viewModel.editor)
+        XCTAssertEqual(editor.draft.exercises.first?.exerciseName, "Custom Press")
+        XCTAssertEqual(editor.draft.exercises.first?.weightText, "42,5")
+    }
+
+    func testResetTemplateRestoresDefaultExercises() throws {
+        let container = try TestContainerFactory.makeContainer()
+        let context = container.mainContext
+        let templateService = TemplatePersistenceService(modelContext: context)
+        try templateService.seedTemplatesIfNeeded()
+
+        try templateService.saveTemplate(
+            type: .arms,
+            drafts: [TemplateExerciseDraft(exerciseName: "Only One", weightText: "10", setsText: "3", repsText: "8", order: 0)]
+        )
+        try templateService.resetTemplate(for: .arms)
+
+        let drafts = try templateService.templateDrafts(for: .arms)
+        XCTAssertEqual(drafts.first?.exerciseName, DefaultExerciseProvider.exercises(for: .arms).first)
+        XCTAssertGreaterThan(drafts.count, 1)
+    }
+
+    func testDuplicateDayValidationBlocksDraft() throws {
+        let container = try TestContainerFactory.makeContainer()
+        let context = container.mainContext
+        let store = WorkoutStore(modelContext: context)
+        _ = try store.insertWorkout(
+            from: WorkoutDraft(
+                date: Date(),
+                workoutType: .push,
+                exercises: [ExerciseDraft(exerciseName: "Bench Press", weightText: "20", setsText: "3", repsText: "8", order: 0)]
+            )
+        )
+
+        let editor = WorkoutEditorState(
+            modelContext: context,
+            draft: WorkoutDraft(
+                date: Date(),
+                workoutType: .pull,
+                exercises: [ExerciseDraft(exerciseName: "Lat Pulldown", weightText: "30", setsText: "3", repsText: "10", order: 0)]
+            )
+        )
+
+        XCTAssertEqual(editor.dateValidationMessage, Strings.Validation.duplicateWorkoutDate)
+        XCTAssertFalse(editor.isValid)
+    }
+
+    func testFutureDateValidationBlocksCreateAndEdit() throws {
+        let container = try TestContainerFactory.makeContainer()
+        let context = container.mainContext
+        let futureDate = DateHelpers.calendar.date(byAdding: .day, value: 1, to: Date())!
+
+        let createEditor = WorkoutEditorState(
+            modelContext: context,
+            draft: WorkoutDraft(
+                date: futureDate,
+                workoutType: .push,
+                exercises: [ExerciseDraft(exerciseName: "Bench Press", weightText: "20", setsText: "3", repsText: "8", order: 0)]
+            )
+        )
+
+        XCTAssertEqual(createEditor.dateValidationMessage, Strings.Validation.futureDate)
+        XCTAssertFalse(createEditor.isValid)
+
+        let store = WorkoutStore(modelContext: context)
+        let workout = try store.insertWorkout(
+            from: WorkoutDraft(
+                date: Date(),
+                workoutType: .push,
+                exercises: [ExerciseDraft(exerciseName: "Bench Press", weightText: "20", setsText: "3", repsText: "8", order: 0)]
+            )
+        )
+        let editEditor = WorkoutEditorState(
+            modelContext: context,
+            draft: WorkoutDraft(
+                date: futureDate,
+                workoutType: .push,
+                exercises: [ExerciseDraft(exerciseName: "Bench Press", weightText: "20", setsText: "3", repsText: "8", order: 0)]
+            ),
+            excludedWorkoutID: workout.id
+        )
+
+        XCTAssertEqual(editEditor.dateValidationMessage, Strings.Validation.futureDate)
+        XCTAssertFalse(editEditor.isValid)
+    }
+
+    func testEditModeAllowsKeepingSameDateForExcludedWorkout() throws {
+        let container = try TestContainerFactory.makeContainer()
+        let context = container.mainContext
+        let store = WorkoutStore(modelContext: context)
+        let workout = try store.insertWorkout(
+            from: WorkoutDraft(
+                date: Date(),
+                workoutType: .push,
+                exercises: [ExerciseDraft(exerciseName: "Bench Press", weightText: "20", setsText: "3", repsText: "8", order: 0)]
+            )
+        )
+
+        let editor = WorkoutEditorState(
+            modelContext: context,
+            draft: WorkoutDraft(
+                date: workout.date,
+                workoutType: .push,
+                exercises: [ExerciseDraft(exerciseName: "Bench Press", weightText: "20", setsText: "3", repsText: "8", order: 0)]
+            ),
+            excludedWorkoutID: workout.id
+        )
+
+        XCTAssertNil(editor.dateValidationMessage)
+        XCTAssertTrue(editor.isValid)
+    }
+
+    func testEditDateChangeToExistingWorkoutDateIsBlockedImmediately() throws {
+        let container = try TestContainerFactory.makeContainer()
+        let context = container.mainContext
+        let store = WorkoutStore(modelContext: context)
+        let today = DateHelpers.startOfDay(Date())
+        let yesterday = DateHelpers.calendar.date(byAdding: .day, value: -1, to: today)!
+
+        let firstWorkout = try store.insertWorkout(
+            from: WorkoutDraft(
+                date: today,
+                workoutType: .push,
+                exercises: [ExerciseDraft(exerciseName: "Bench Press", weightText: "20", setsText: "3", repsText: "8", order: 0)]
+            )
+        )
+        _ = try store.insertWorkout(
+            from: WorkoutDraft(
+                date: yesterday,
+                workoutType: .pull,
+                exercises: [ExerciseDraft(exerciseName: "Lat Pulldown", weightText: "30", setsText: "3", repsText: "10", order: 0)]
+            )
+        )
+
+        let editor = WorkoutEditorState(
+            modelContext: context,
+            draft: WorkoutDraft(
+                date: firstWorkout.date,
+                workoutType: .push,
+                exercises: [ExerciseDraft(exerciseName: "Bench Press", weightText: "20", setsText: "3", repsText: "8", order: 0)]
+            ),
+            excludedWorkoutID: firstWorkout.id
+        )
+
+        XCTAssertNil(editor.dateValidationMessage)
+        editor.setDate(yesterday)
+        XCTAssertEqual(editor.dateValidationMessage, Strings.Validation.duplicateWorkoutDate)
+        XCTAssertFalse(editor.isValid)
+    }
+
+    func testTemplateSaveWithInvalidNumericValuesFallsBackToDefaults() throws {
+        let container = try TestContainerFactory.makeContainer()
+        let context = container.mainContext
+        let templateService = TemplatePersistenceService(modelContext: context)
+        try templateService.seedTemplatesIfNeeded()
+
+        try templateService.saveTemplate(
+            type: .legs,
+            drafts: [
+                TemplateExerciseDraft(exerciseName: "Custom Leg Move", weightText: "abc", setsText: "x", repsText: "", order: 0)
+            ]
+        )
+
+        let drafts = try templateService.templateDrafts(for: .legs)
+        let first = try XCTUnwrap(drafts.first)
+        XCTAssertEqual(first.exerciseName, "Custom Leg Move")
+        XCTAssertEqual(first.weightText, "0")
+        XCTAssertEqual(first.setsText, "3")
+        XCTAssertEqual(first.repsText, "8")
+    }
+
+    func testQuickAddUsesLatestTemplateAfterMultipleSaves() throws {
+        let container = try TestContainerFactory.makeContainer()
+        let context = container.mainContext
+        let templateService = TemplatePersistenceService(modelContext: context)
+        try templateService.seedTemplatesIfNeeded()
+
+        try templateService.saveTemplate(
+            type: .push,
+            drafts: [TemplateExerciseDraft(exerciseName: "Old Press", weightText: "10", setsText: "3", repsText: "8", order: 0)]
+        )
+        try templateService.saveTemplate(
+            type: .push,
+            drafts: [TemplateExerciseDraft(exerciseName: "Latest Press", weightText: "15", setsText: "4", repsText: "9", order: 0)]
+        )
+
+        let viewModel = WorkoutCreationViewModel(modelContext: context, initialDate: Date())
+        viewModel.chooseMode(.quickAdd)
+        viewModel.prepareEditor(for: .push)
+
+        let editor = try XCTUnwrap(viewModel.editor)
+        let firstExercise = try XCTUnwrap(editor.draft.exercises.first)
+        XCTAssertEqual(firstExercise.exerciseName, "Latest Press")
+        XCTAssertEqual(firstExercise.weightText, "15")
+        XCTAssertEqual(firstExercise.setsText, "4")
+        XCTAssertEqual(firstExercise.repsText, "9")
+    }
+}

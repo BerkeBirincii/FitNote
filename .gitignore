@@ -1,0 +1,5 @@
+.DS_Store
+
+# Xcode user-specific workspace data
+*.xcuserstate
+xcuserdata/

@@ -1,0 +1,197 @@
+import Foundation
+import Observation
+import SwiftData
+
+@MainActor
+@Observable
+final class TemplateEditorViewModel {
+    private let templateService: TemplatePersistenceService
+
+    let workoutType: WorkoutType
+    var drafts: [TemplateExerciseDraft] = []
+    private var initialDrafts: [TemplateExerciseDraft] = []
+    var errorMessage: String?
+    var toastMessage: String?
+    var isLoading = false
+    var isSaving = false
+
+    init(modelContext: ModelContext, workoutType: WorkoutType) {
+        self.templateService = TemplatePersistenceService(modelContext: modelContext)
+        self.workoutType = workoutType
+        load()
+    }
+
+    func load() {
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            drafts = try templateService.templateDrafts(for: workoutType)
+            initialDrafts = drafts
+            errorMessage = nil
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func addExercise() {
+        drafts.append(TemplateExerciseDraft(weightText: "0", setsText: "3", repsText: "8", order: drafts.count))
+        normalizeOrders()
+    }
+
+    func delete(at offsets: IndexSet) {
+        drafts.remove(atOffsets: offsets)
+        normalizeOrders()
+    }
+
+    func move(from source: IndexSet, to destination: Int) {
+        drafts.move(fromOffsets: source, toOffset: destination)
+        normalizeOrders()
+    }
+
+    func updateExerciseName(at index: Int, value: String) {
+        guard drafts.indices.contains(index) else { return }
+        drafts[index].exerciseName = value
+    }
+
+    func commitExerciseName(at index: Int) {
+        guard drafts.indices.contains(index) else { return }
+        drafts[index].exerciseName = ExerciseNormalizer.normalize(drafts[index].exerciseName)
+    }
+
+    func updateWeight(at index: Int, value: String) {
+        guard drafts.indices.contains(index) else { return }
+        drafts[index].weightText = sanitizeDecimalInput(value)
+    }
+
+    func updateSets(at index: Int, value: String) {
+        guard drafts.indices.contains(index) else { return }
+        drafts[index].setsText = value.filter(\.isNumber)
+    }
+
+    func updateReps(at index: Int, value: String) {
+        guard drafts.indices.contains(index) else { return }
+        drafts[index].repsText = value.filter(\.isNumber)
+    }
+
+    func validation(at index: Int) -> TemplateFieldValidation {
+        guard drafts.indices.contains(index) else { return TemplateFieldValidation() }
+        let draft = drafts[index]
+        return TemplateFieldValidation(
+            exerciseName: ExerciseNormalizer.normalize(draft.exerciseName).isEmpty ? Strings.Validation.exerciseNameRequired : nil,
+            weight: ((FormatHelpers.parseWeight(draft.weightText) ?? -1) < 0) ? Strings.Validation.weightNonNegative : nil,
+            sets: ((FormatHelpers.parsePositiveInt(draft.setsText) ?? 0) < 1) ? Strings.Validation.setsMinimum : nil,
+            reps: ((FormatHelpers.parsePositiveInt(draft.repsText) ?? 0) < 1) ? Strings.Validation.repsMinimum : nil
+        )
+    }
+
+    var isValid: Bool {
+        !drafts.isEmpty && drafts.indices.allSatisfy { index in
+            let validation = validation(at: index)
+            return validation.exerciseName == nil &&
+                validation.weight == nil &&
+                validation.sets == nil &&
+                validation.reps == nil
+        }
+    }
+
+    var hasUnsavedChanges: Bool {
+        drafts != initialDrafts
+    }
+
+    var canSave: Bool {
+        isValid && hasUnsavedChanges && !isSaving
+    }
+
+    var exerciseCountText: String {
+        Strings.Templates.exerciseCount(drafts.count)
+    }
+
+    var quickAddInfoText: String {
+        Strings.Templates.quickAddUsesCurrentTemplate
+    }
+
+    func suggestions(for query: String) -> [String] {
+        let normalizedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard normalizedQuery.count >= 2 else { return [] }
+
+        let pool = Array(Set(ExerciseNormalizer.canonicalExercises + drafts.map(\.exerciseName))).sorted()
+        let prefixMatches = pool.filter { $0.lowercased().hasPrefix(normalizedQuery) }.sorted()
+        let containsMatches = pool.filter {
+            !$0.lowercased().hasPrefix(normalizedQuery) && $0.lowercased().contains(normalizedQuery)
+        }.sorted()
+        let fuzzyMatches = pool.filter {
+            !$0.lowercased().hasPrefix(normalizedQuery) &&
+            !$0.lowercased().contains(normalizedQuery) &&
+            isFuzzyMatch(query: normalizedQuery, candidate: $0.lowercased())
+        }.sorted()
+
+        return Array((prefixMatches + containsMatches + fuzzyMatches).uniqued().prefix(5))
+    }
+
+    func save() {
+        guard canSave else { return }
+        isSaving = true
+        defer { isSaving = false }
+
+        do {
+            let normalizedDrafts = drafts.enumerated().map { index, draft in
+                TemplateExerciseDraft(
+                    id: draft.id,
+                    exerciseName: ExerciseNormalizer.normalize(draft.exerciseName),
+                    weightText: FormatHelpers.decimalString(FormatHelpers.parseWeight(draft.weightText) ?? 0),
+                    setsText: "\(FormatHelpers.parsePositiveInt(draft.setsText) ?? 3)",
+                    repsText: "\(FormatHelpers.parsePositiveInt(draft.repsText) ?? 8)",
+                    order: index
+                )
+            }
+            try templateService.saveTemplate(type: workoutType, drafts: normalizedDrafts)
+            toastMessage = Strings.Templates.saveSuccess
+            load()
+            errorMessage = nil
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func resetToDefault() {
+        do {
+            try templateService.resetTemplate(for: workoutType)
+            toastMessage = Strings.Templates.resetSuccess
+            load()
+            errorMessage = nil
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func normalizeOrders() {
+        for index in drafts.indices {
+            drafts[index].order = index
+        }
+    }
+
+    private func sanitizeDecimalInput(_ input: String) -> String {
+        let allowedCharacters = CharacterSet(charactersIn: "0123456789,.")
+        let filtered = input.unicodeScalars.filter { allowedCharacters.contains($0) }
+        return String(String.UnicodeScalarView(filtered))
+    }
+
+    private func isFuzzyMatch(query: String, candidate: String) -> Bool {
+        var candidateIndex = candidate.startIndex
+        for character in query {
+            if let found = candidate[candidateIndex...].firstIndex(of: character) {
+                candidateIndex = candidate.index(after: found)
+            } else {
+                return false
+            }
+        }
+        return true
+    }
+}
+
+private extension Array where Element: Hashable {
+    func uniqued() -> [Element] {
+        var seen = Set<Element>()
+        return filter { seen.insert($0).inserted }
+    }
+}
