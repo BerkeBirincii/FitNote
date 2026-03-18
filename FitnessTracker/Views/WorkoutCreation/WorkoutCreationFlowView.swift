@@ -17,7 +17,7 @@ struct WorkoutCreationFlowView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            WorkoutModeSelectionView(date: viewModel.initialDate) { mode in
+            WorkoutModeSelectionView { mode in
                 viewModel.chooseMode(mode)
                 path = [.typeSelection]
             }

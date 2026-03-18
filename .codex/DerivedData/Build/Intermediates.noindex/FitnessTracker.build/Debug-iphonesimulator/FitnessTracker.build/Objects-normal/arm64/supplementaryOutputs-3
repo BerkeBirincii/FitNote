@@ -1,0 +1,37 @@
+{
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Models/DraftModels.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DraftModels.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DraftModels.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DraftModels.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DraftModels.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DraftModels.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Models/ExerciseEntry.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ExerciseEntry.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ExerciseEntry.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ExerciseEntry.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ExerciseEntry.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ExerciseEntry.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Services/DefaultExerciseProvider.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DefaultExerciseProvider.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DefaultExerciseProvider.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DefaultExerciseProvider.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DefaultExerciseProvider.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DefaultExerciseProvider.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Views/Home/DayDetailPopupView.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DayDetailPopupView.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DayDetailPopupView.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DayDetailPopupView.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DayDetailPopupView.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DayDetailPopupView.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Views/Shared/EmptyStateView.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/EmptyStateView.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/EmptyStateView.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/EmptyStateView.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/EmptyStateView.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/EmptyStateView.swiftdeps"
+  }
+}

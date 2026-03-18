@@ -1,0 +1,37 @@
+{
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Services/ExerciseNormalizer.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseNormalizer.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseNormalizer.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseNormalizer.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseNormalizer.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseNormalizer.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Views/Analytics/ExerciseStatRowView.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseStatRowView.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseStatRowView.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseStatRowView.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseStatRowView.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseStatRowView.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Views/Shared/ExerciseNameTextField.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseNameTextField.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseNameTextField.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseNameTextField.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseNameTextField.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseNameTextField.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Views/WorkoutCreation/ExerciseRowView.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseRowView.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseRowView.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseRowView.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseRowView.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseRowView.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Views/WorkoutCreation/ExerciseTableView.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseTableView.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseTableView.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseTableView.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseTableView.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseTableView.swiftdeps"
+  }
+}

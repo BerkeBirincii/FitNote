@@ -12,7 +12,7 @@ struct WorkoutPreviewView: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
-                    TagBadgeView(text: workoutType.rawValue, systemImage: workoutType.iconName)
+                    TagBadgeView(text: workoutType.rawValue, group: workoutType)
                     Text(DateHelpers.shortDate(date))
                         .foregroundStyle(.secondary)
                 }

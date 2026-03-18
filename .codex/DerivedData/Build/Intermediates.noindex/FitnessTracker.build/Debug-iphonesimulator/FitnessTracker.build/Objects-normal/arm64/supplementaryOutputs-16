@@ -1,0 +1,30 @@
+{
+  "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/DerivedSources/GeneratedAssetSymbols.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/GeneratedAssetSymbols.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/GeneratedAssetSymbols.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/GeneratedAssetSymbols.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/GeneratedAssetSymbols.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/GeneratedAssetSymbols.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Views/Analytics/WorkoutTypeCardView.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/WorkoutTypeCardView.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/WorkoutTypeCardView.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/WorkoutTypeCardView.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/WorkoutTypeCardView.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/WorkoutTypeCardView.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Views/WorkoutCreation/WorkoutTypeCard.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/WorkoutTypeCard.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/WorkoutTypeCard.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/WorkoutTypeCard.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/WorkoutTypeCard.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/WorkoutTypeCard.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Views/WorkoutCreation/WorkoutTypeSelectionView.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/WorkoutTypeSelectionView.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/WorkoutTypeSelectionView.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/WorkoutTypeSelectionView.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/WorkoutTypeSelectionView.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/WorkoutTypeSelectionView.swiftdeps"
+  }
+}

@@ -218,4 +218,239 @@ final class TemplateAndValidationTests: XCTestCase {
         XCTAssertEqual(firstExercise.setsText, "4")
         XCTAssertEqual(firstExercise.repsText, "9")
     }
+
+    func testZeroInputValidationUsesDedicatedMessages() {
+        XCTAssertEqual(
+            ExerciseInputValidation.weightError(for: "0"),
+            Strings.Validation.weightZeroNotAllowed
+        )
+        XCTAssertEqual(
+            ExerciseInputValidation.weightError(for: "0,0"),
+            Strings.Validation.weightZeroNotAllowed
+        )
+        XCTAssertEqual(
+            ExerciseInputValidation.setsError(for: "0"),
+            Strings.Validation.setOrRepZeroNotAllowed
+        )
+        XCTAssertEqual(
+            ExerciseInputValidation.repsError(for: "0"),
+            Strings.Validation.setOrRepZeroNotAllowed
+        )
+    }
+
+    func testWorkoutEditorRevealsZeroValidationOnBlurAndSubmitAttempt() throws {
+        let container = try TestContainerFactory.makeContainer()
+        let context = container.mainContext
+        let editor = WorkoutEditorState(
+            modelContext: context,
+            draft: WorkoutDraft(
+                date: Date(),
+                workoutType: .push,
+                exercises: [
+                    ExerciseDraft(
+                        exerciseName: "Bench Press",
+                        weightText: "0",
+                        setsText: "0",
+                        repsText: "0",
+                        order: 0
+                    )
+                ]
+            )
+        )
+
+        XCTAssertFalse(editor.isValid)
+        XCTAssertNil(editor.exerciseValidation(at: 0).weight)
+        XCTAssertNil(editor.exerciseValidation(at: 0).sets)
+        XCTAssertNil(editor.exerciseValidation(at: 0).reps)
+
+        editor.markNumericFieldBlurred(at: 0, field: .weight)
+        XCTAssertEqual(editor.exerciseValidation(at: 0).weight, Strings.Validation.weightZeroNotAllowed)
+        XCTAssertNil(editor.exerciseValidation(at: 0).sets)
+        XCTAssertNil(editor.exerciseValidation(at: 0).reps)
+
+        XCTAssertFalse(editor.prepareForSubmit())
+        XCTAssertEqual(editor.exerciseValidation(at: 0).weight, Strings.Validation.weightZeroNotAllowed)
+        XCTAssertEqual(editor.exerciseValidation(at: 0).sets, Strings.Validation.setOrRepZeroNotAllowed)
+        XCTAssertEqual(editor.exerciseValidation(at: 0).reps, Strings.Validation.setOrRepZeroNotAllowed)
+        XCTAssertNil(editor.normalizedDraft())
+    }
+
+    func testTemplateSaveAttemptRevealsZeroValidationAndBlocksPersistence() throws {
+        let container = try TestContainerFactory.makeContainer()
+        let context = container.mainContext
+        let viewModel = TemplateEditorViewModel(modelContext: context, workoutType: .push)
+        viewModel.drafts = [
+            TemplateExerciseDraft(
+                exerciseName: "Bench Press",
+                weightText: "0",
+                setsText: "0",
+                repsText: "0",
+                order: 0
+            )
+        ]
+
+        XCTAssertTrue(viewModel.canAttemptSave)
+        XCTAssertFalse(viewModel.isValid)
+        XCTAssertNil(viewModel.validation(at: 0).weight)
+        XCTAssertNil(viewModel.validation(at: 0).sets)
+        XCTAssertNil(viewModel.validation(at: 0).reps)
+
+        viewModel.save()
+
+        XCTAssertEqual(viewModel.validation(at: 0).weight, Strings.Validation.weightZeroNotAllowed)
+        XCTAssertEqual(viewModel.validation(at: 0).sets, Strings.Validation.setOrRepZeroNotAllowed)
+        XCTAssertEqual(viewModel.validation(at: 0).reps, Strings.Validation.setOrRepZeroNotAllowed)
+    }
+
+    func testSubmitAttemptFlagsAllInvalidWeightFieldsForDisplay() throws {
+        let container = try TestContainerFactory.makeContainer()
+        let context = container.mainContext
+        let editor = WorkoutEditorState(
+            modelContext: context,
+            draft: WorkoutDraft(
+                date: Date(),
+                workoutType: .push,
+                exercises: [
+                    ExerciseDraft(exerciseName: "Bench Press", weightText: "0", setsText: "3", repsText: "8", order: 0),
+                    ExerciseDraft(exerciseName: "Incline Press", weightText: "", setsText: "3", repsText: "8", order: 1),
+                    ExerciseDraft(exerciseName: "Shoulder Press", weightText: "12,5", setsText: "3", repsText: "8", order: 2)
+                ]
+            )
+        )
+
+        XCTAssertFalse(editor.shouldShowWeightError(at: 0))
+        XCTAssertFalse(editor.shouldShowWeightError(at: 1))
+        XCTAssertFalse(editor.shouldShowWeightError(at: 2))
+
+        XCTAssertFalse(editor.prepareForSubmit())
+        XCTAssertTrue(editor.shouldShowWeightError(at: 0))
+        XCTAssertTrue(editor.shouldShowWeightError(at: 1))
+        XCTAssertFalse(editor.shouldShowWeightError(at: 2))
+        XCTAssertEqual(editor.weightValidationRevision, 1)
+    }
+
+    func testWeightErrorClearsImmediatelyAfterEnteringValidValue() throws {
+        let container = try TestContainerFactory.makeContainer()
+        let context = container.mainContext
+        let editor = WorkoutEditorState(
+            modelContext: context,
+            draft: WorkoutDraft(
+                date: Date(),
+                workoutType: .push,
+                exercises: [
+                    ExerciseDraft(exerciseName: "Bench Press", weightText: "0", setsText: "3", repsText: "8", order: 0)
+                ]
+            )
+        )
+
+        XCTAssertFalse(editor.prepareForSubmit())
+        XCTAssertTrue(editor.shouldShowWeightError(at: 0))
+
+        editor.updateWeight(at: 0, value: 15)
+
+        XCTAssertEqual(editor.weightValue(at: 0), 15)
+        XCTAssertFalse(editor.shouldShowWeightError(at: 0))
+    }
+
+    func testSubmitAttemptFlagsInvalidSetAndRepFieldsForDisplay() throws {
+        let container = try TestContainerFactory.makeContainer()
+        let context = container.mainContext
+        let editor = WorkoutEditorState(
+            modelContext: context,
+            draft: WorkoutDraft(
+                date: Date(),
+                workoutType: .push,
+                exercises: [
+                    ExerciseDraft(exerciseName: "Bench Press", weightText: "20", setsText: "0", repsText: "8", order: 0),
+                    ExerciseDraft(exerciseName: "Incline Press", weightText: "25", setsText: "3", repsText: "", order: 1),
+                    ExerciseDraft(exerciseName: "Shoulder Press", weightText: "12,5", setsText: "4", repsText: "10", order: 2)
+                ]
+            )
+        )
+
+        XCTAssertFalse(editor.shouldShowSetsError(at: 0))
+        XCTAssertFalse(editor.shouldShowRepsError(at: 1))
+
+        XCTAssertFalse(editor.prepareForSubmit())
+        XCTAssertTrue(editor.shouldShowSetsError(at: 0))
+        XCTAssertFalse(editor.shouldShowSetsError(at: 1))
+        XCTAssertTrue(editor.shouldShowRepsError(at: 1))
+        XCTAssertFalse(editor.shouldShowRepsError(at: 2))
+        XCTAssertEqual(editor.setsValidationRevision, 1)
+        XCTAssertEqual(editor.repsValidationRevision, 1)
+    }
+
+    func testSetAndRepErrorsClearImmediatelyAfterEnteringValidValues() throws {
+        let container = try TestContainerFactory.makeContainer()
+        let context = container.mainContext
+        let editor = WorkoutEditorState(
+            modelContext: context,
+            draft: WorkoutDraft(
+                date: Date(),
+                workoutType: .push,
+                exercises: [
+                    ExerciseDraft(exerciseName: "Bench Press", weightText: "20", setsText: "0", repsText: "0", order: 0)
+                ]
+            )
+        )
+
+        XCTAssertFalse(editor.prepareForSubmit())
+        XCTAssertTrue(editor.shouldShowSetsError(at: 0))
+        XCTAssertTrue(editor.shouldShowRepsError(at: 0))
+
+        editor.updateSets(at: 0, value: "4")
+        editor.updateReps(at: 0, value: "10")
+
+        XCTAssertFalse(editor.shouldShowSetsError(at: 0))
+        XCTAssertFalse(editor.shouldShowRepsError(at: 0))
+    }
+
+    func testPrepareForSubmitStoresFirstInvalidExerciseIDForScrollTarget() throws {
+        let container = try TestContainerFactory.makeContainer()
+        let context = container.mainContext
+        let firstInvalid = ExerciseDraft(exerciseName: "Bench Press", weightText: "20", setsText: "0", repsText: "8", order: 0)
+        let secondInvalid = ExerciseDraft(exerciseName: "Incline Press", weightText: "0", setsText: "3", repsText: "8", order: 1)
+        let editor = WorkoutEditorState(
+            modelContext: context,
+            draft: WorkoutDraft(
+                date: Date(),
+                workoutType: .push,
+                exercises: [
+                    firstInvalid,
+                    secondInvalid
+                ]
+            )
+        )
+
+        XCTAssertFalse(editor.prepareForSubmit())
+        XCTAssertEqual(editor.firstInvalidExerciseID, firstInvalid.id)
+    }
+
+    func testTriggerShakeTargetsOnlyInvalidFieldsOnSelectedExercise() throws {
+        let container = try TestContainerFactory.makeContainer()
+        let context = container.mainContext
+        let firstInvalid = ExerciseDraft(exerciseName: "Bench Press", weightText: "20", setsText: "0", repsText: "8", order: 0)
+        let secondInvalid = ExerciseDraft(exerciseName: "Incline Press", weightText: "0", setsText: "3", repsText: "8", order: 1)
+        let editor = WorkoutEditorState(
+            modelContext: context,
+            draft: WorkoutDraft(
+                date: Date(),
+                workoutType: .push,
+                exercises: [
+                    firstInvalid,
+                    secondInvalid
+                ]
+            )
+        )
+
+        XCTAssertFalse(editor.prepareForSubmit())
+        editor.triggerShake(for: firstInvalid.id)
+
+        XCTAssertEqual(editor.weightShakeTrigger(at: 0), 0)
+        XCTAssertEqual(editor.setsShakeTrigger(at: 0), 1)
+        XCTAssertEqual(editor.repsShakeTrigger(at: 0), 0)
+        XCTAssertEqual(editor.weightShakeTrigger(at: 1), 0)
+        XCTAssertEqual(editor.setsShakeTrigger(at: 1), 0)
+        XCTAssertEqual(editor.repsShakeTrigger(at: 1), 0)
+    }
 }

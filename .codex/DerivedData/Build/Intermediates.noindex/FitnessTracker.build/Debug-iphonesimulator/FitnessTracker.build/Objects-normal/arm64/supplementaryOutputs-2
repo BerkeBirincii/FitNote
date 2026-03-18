@@ -1,0 +1,37 @@
+{
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Models/ComparisonModels.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ComparisonModels.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ComparisonModels.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ComparisonModels.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ComparisonModels.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ComparisonModels.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Services/ComparisonEngine.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ComparisonEngine.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ComparisonEngine.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ComparisonEngine.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ComparisonEngine.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ComparisonEngine.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Utilities/DateHelpers.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DateHelpers.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DateHelpers.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DateHelpers.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DateHelpers.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/DateHelpers.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Views/Home/CalendarView.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/CalendarView.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/CalendarView.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/CalendarView.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/CalendarView.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/CalendarView.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Views/WorkoutCreation/ComparisonSummaryView.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ComparisonSummaryView.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ComparisonSummaryView.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ComparisonSummaryView.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ComparisonSummaryView.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/.codex/DerivedData/Build/Intermediates.noindex/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/arm64/ComparisonSummaryView.swiftdeps"
+  }
+}

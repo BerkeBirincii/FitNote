@@ -6,7 +6,7 @@ struct WorkoutTypeCardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                TagBadgeView(text: card.workoutType.rawValue, systemImage: card.workoutType.iconName)
+                TagBadgeView(text: card.workoutType.rawValue, group: card.workoutType)
                 Spacer()
                 Text(Strings.General.sessionCount(card.sessionCount))
                     .font(.caption.weight(.semibold))

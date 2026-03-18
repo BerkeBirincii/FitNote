@@ -77,6 +77,12 @@ struct WorkoutDraft {
     var exercises: [ExerciseDraft]
 }
 
+enum ExerciseNumericField: Hashable {
+    case weight
+    case sets
+    case reps
+}
+
 struct ExerciseFieldValidation {
     var exerciseName: String?
     var weight: String?
@@ -89,6 +95,62 @@ struct TemplateFieldValidation {
     var weight: String?
     var sets: String?
     var reps: String?
+}
+
+enum ExerciseInputValidation {
+    static func weightError(for input: String) -> String? {
+        if isZeroWeight(input) {
+            return Strings.Validation.weightZeroNotAllowed
+        }
+
+        guard let weight = FormatHelpers.parseWeight(input) else {
+            return Strings.Validation.weightNonNegative
+        }
+
+        return weight < 0 ? Strings.Validation.weightNonNegative : nil
+    }
+
+    static func setsError(for input: String) -> String? {
+        if isZeroCount(input) {
+            return Strings.Validation.setOrRepZeroNotAllowed
+        }
+
+        guard let sets = FormatHelpers.parsePositiveInt(input), sets >= 1 else {
+            return Strings.Validation.setsMinimum
+        }
+
+        return nil
+    }
+
+    static func repsError(for input: String) -> String? {
+        if isZeroCount(input) {
+            return Strings.Validation.setOrRepZeroNotAllowed
+        }
+
+        guard let reps = FormatHelpers.parsePositiveInt(input), reps >= 1 else {
+            return Strings.Validation.repsMinimum
+        }
+
+        return nil
+    }
+
+    private static func isZeroWeight(_ input: String) -> Bool {
+        let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return false }
+        if trimmed == "0" {
+            return true
+        }
+        return FormatHelpers.parseWeight(trimmed) == 0
+    }
+
+    private static func isZeroCount(_ input: String) -> Bool {
+        let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return false }
+        if trimmed == "0" {
+            return true
+        }
+        return FormatHelpers.parsePositiveInt(trimmed) == 0
+    }
 }
 
 struct CalendarDayState: Identifiable, Hashable {

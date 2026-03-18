@@ -2,9 +2,7 @@ import Observation
 import SwiftUI
 
 struct HomeView: View {
-    @Environment(\.modelContext) private var modelContext
     @Bindable var viewModel: HomeViewModel
-    @State private var selectedDetent: PresentationDetent = .medium
 
     var body: some View {
         ScrollView {
@@ -36,7 +34,7 @@ struct HomeView: View {
                                     Text(DateHelpers.shortDate(workout.date))
                                         .font(.headline)
                                     Spacer()
-                                    TagBadgeView(text: workout.type?.rawValue ?? workout.workoutType, systemImage: workout.type?.iconName)
+                                    TagBadgeView(text: workout.type?.rawValue ?? workout.workoutType, group: workout.type)
                                 }
                                 Text(Strings.Home.exerciseCount(workout.orderedExercises.count))
                                     .foregroundStyle(.secondary)
@@ -59,49 +57,6 @@ struct HomeView: View {
                 Button(Strings.Home.openTemplates) {
                     viewModel.isTemplateManagerPresented = true
                 }
-            }
-        }
-        .safeAreaInset(edge: .bottom) {
-            HStack {
-                Spacer()
-                Button(action: viewModel.tapFAB) {
-                    Image(systemName: "plus")
-                        .font(.title2.weight(.bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 56, height: 56)
-                        .background(Color.accentColor)
-                        .clipShape(Circle())
-                        .shadow(color: .black.opacity(0.16), radius: 8, x: 0, y: 4)
-                }
-                .padding(.trailing, 20)
-                .padding(.bottom, 8)
-            }
-        }
-        .fullScreenCover(isPresented: $viewModel.isCreationPresented, onDismiss: {
-            Task { try? await viewModel.refresh() }
-        }) {
-            if let date = viewModel.selectedCreationDate {
-                WorkoutCreationFlowView(
-                    viewModel: WorkoutCreationViewModel(modelContext: modelContext, initialDate: date),
-                    onCompleted: {
-                        try? await viewModel.refresh()
-                    }
-                )
-            }
-        }
-        .sheet(item: $viewModel.selectedWorkout, onDismiss: {
-            Task { try? await viewModel.refresh() }
-        }) { workout in
-            DayDetailPopupView(
-                viewModel: WorkoutDetailViewModel(modelContext: modelContext, workout: workout),
-                onChanged: {
-                    try? await viewModel.refresh()
-                }
-            )
-            .presentationDetents([.medium, .large], selection: $selectedDetent)
-            .presentationDragIndicator(.visible)
-            .onAppear {
-                selectedDetent = .medium
             }
         }
         .sheet(isPresented: $viewModel.isTemplateManagerPresented) {

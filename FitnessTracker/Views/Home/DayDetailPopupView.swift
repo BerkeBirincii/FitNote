@@ -21,7 +21,7 @@ struct DayDetailPopupView: View {
                             VStack(alignment: .leading, spacing: 8) {
                                 TagBadgeView(
                                     text: viewModel.workout.type?.rawValue ?? viewModel.workout.workoutType,
-                                    systemImage: viewModel.workout.type?.iconName
+                                    group: viewModel.workout.type
                                 )
                                 Text(DateHelpers.shortDate(viewModel.workout.date))
                                     .foregroundStyle(.secondary)

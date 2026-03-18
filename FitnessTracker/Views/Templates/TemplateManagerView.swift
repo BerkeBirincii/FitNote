@@ -14,10 +14,7 @@ struct TemplateManagerView: View {
                             TemplateEditorView(viewModel: TemplateEditorViewModel(modelContext: modelContext, workoutType: type))
                         } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: type.iconName)
-                                    .foregroundStyle(Color.accentColor)
-                                    .font(.headline)
-                                    .frame(width: 22)
+                                MuscleIcon(group: type, size: 24)
 
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(type.rawValue)

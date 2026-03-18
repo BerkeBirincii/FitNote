@@ -1,17 +1,23 @@
 import SwiftUI
 
 struct ExerciseRowView: View {
+    let exerciseID: UUID
     let index: Int
     let exerciseName: String
-    let weightText: String
     let setsText: String
     let repsText: String
     let validation: ExerciseFieldValidation
     let suggestions: [String]
+    let weight: Binding<Double>
+    let showWeightError: Bool
+    let showSetsError: Bool
+    let showRepsError: Bool
+    let weightShakeTrigger: Int
+    let setsShakeTrigger: Int
+    let repsShakeTrigger: Int
     let onExerciseNameChanged: (String) -> Void
     let onExerciseNameCommitted: () -> Void
     let onSuggestionSelected: (String) -> Void
-    let onWeightChanged: (String) -> Void
     let onSetsChanged: (String) -> Void
     let onRepsChanged: (String) -> Void
 
@@ -33,46 +39,35 @@ struct ExerciseRowView: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                TextField("0,0 kg", text: Binding(get: { weightText }, set: onWeightChanged))
-                    .keyboardType(.decimalPad)
-                    .padding(12)
-                    .background(Color(uiColor: .secondarySystemBackground))
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-
-                if let error = validation.weight {
-                    validationText(error)
-                }
+                ExerciseWeightField(weight: weight, showError: showWeightError, shakeTrigger: weightShakeTrigger)
             }
 
-            HStack(spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
-                    TextField("3", text: Binding(get: { setsText }, set: onSetsChanged))
-                        .keyboardType(.numberPad)
-                        .padding(12)
-                        .background(Color(uiColor: .secondarySystemBackground))
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-
-                    if let error = validation.sets {
-                        validationText(error)
-                    }
+                    ExerciseCountField(
+                        text: Binding(get: { setsText }, set: onSetsChanged),
+                        placeholder: "3",
+                        showError: showSetsError,
+                        errorText: Strings.Validation.setsZeroInline,
+                        shakeTrigger: setsShakeTrigger
+                    )
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
-                    TextField("8", text: Binding(get: { repsText }, set: onRepsChanged))
-                        .keyboardType(.numberPad)
-                        .padding(12)
-                        .background(Color(uiColor: .secondarySystemBackground))
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-
-                    if let error = validation.reps {
-                        validationText(error)
-                    }
+                    ExerciseCountField(
+                        text: Binding(get: { repsText }, set: onRepsChanged),
+                        placeholder: "8",
+                        showError: showRepsError,
+                        errorText: Strings.Validation.repsZeroInline,
+                        shakeTrigger: repsShakeTrigger
+                    )
                 }
             }
         }
         .padding(16)
         .background(Color(uiColor: .systemBackground))
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .id(exerciseID)
     }
 
     private func validationText(_ text: String) -> some View {

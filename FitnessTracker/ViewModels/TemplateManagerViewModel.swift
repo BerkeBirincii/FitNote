@@ -14,6 +14,8 @@ final class TemplateEditorViewModel {
     var toastMessage: String?
     var isLoading = false
     var isSaving = false
+    private var blurredNumericFields: [UUID: Set<ExerciseNumericField>] = [:]
+    private var hasAttemptedSave = false
 
     init(modelContext: ModelContext, workoutType: WorkoutType) {
         self.templateService = TemplatePersistenceService(modelContext: modelContext)
@@ -28,6 +30,8 @@ final class TemplateEditorViewModel {
             drafts = try templateService.templateDrafts(for: workoutType)
             initialDrafts = drafts
             errorMessage = nil
+            blurredNumericFields = [:]
+            hasAttemptedSave = false
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -73,20 +77,26 @@ final class TemplateEditorViewModel {
         drafts[index].repsText = value.filter(\.isNumber)
     }
 
+    func markNumericFieldBlurred(exerciseID: UUID, field: ExerciseNumericField) {
+        blurredNumericFields[exerciseID, default: []].insert(field)
+    }
+
     func validation(at index: Int) -> TemplateFieldValidation {
         guard drafts.indices.contains(index) else { return TemplateFieldValidation() }
         let draft = drafts[index]
+        let validation = rawValidation(for: draft)
+
         return TemplateFieldValidation(
-            exerciseName: ExerciseNormalizer.normalize(draft.exerciseName).isEmpty ? Strings.Validation.exerciseNameRequired : nil,
-            weight: ((FormatHelpers.parseWeight(draft.weightText) ?? -1) < 0) ? Strings.Validation.weightNonNegative : nil,
-            sets: ((FormatHelpers.parsePositiveInt(draft.setsText) ?? 0) < 1) ? Strings.Validation.setsMinimum : nil,
-            reps: ((FormatHelpers.parsePositiveInt(draft.repsText) ?? 0) < 1) ? Strings.Validation.repsMinimum : nil
+            exerciseName: validation.exerciseName,
+            weight: shouldShowNumericValidation(for: draft.id, field: .weight) ? validation.weight : nil,
+            sets: shouldShowNumericValidation(for: draft.id, field: .sets) ? validation.sets : nil,
+            reps: shouldShowNumericValidation(for: draft.id, field: .reps) ? validation.reps : nil
         )
     }
 
     var isValid: Bool {
-        !drafts.isEmpty && drafts.indices.allSatisfy { index in
-            let validation = validation(at: index)
+        !drafts.isEmpty && drafts.allSatisfy { draft in
+            let validation = rawValidation(for: draft)
             return validation.exerciseName == nil &&
                 validation.weight == nil &&
                 validation.sets == nil &&
@@ -98,8 +108,8 @@ final class TemplateEditorViewModel {
         drafts != initialDrafts
     }
 
-    var canSave: Bool {
-        isValid && hasUnsavedChanges && !isSaving
+    var canAttemptSave: Bool {
+        !drafts.isEmpty && hasUnsavedChanges && !isSaving
     }
 
     var exerciseCountText: String {
@@ -129,7 +139,9 @@ final class TemplateEditorViewModel {
     }
 
     func save() {
-        guard canSave else { return }
+        guard canAttemptSave else { return }
+        hasAttemptedSave = true
+        guard isValid else { return }
         isSaving = true
         defer { isSaving = false }
 
@@ -168,6 +180,7 @@ final class TemplateEditorViewModel {
         for index in drafts.indices {
             drafts[index].order = index
         }
+        cleanupBlurredFields()
     }
 
     private func sanitizeDecimalInput(_ input: String) -> String {
@@ -186,6 +199,24 @@ final class TemplateEditorViewModel {
             }
         }
         return true
+    }
+
+    private func rawValidation(for draft: TemplateExerciseDraft) -> TemplateFieldValidation {
+        TemplateFieldValidation(
+            exerciseName: ExerciseNormalizer.normalize(draft.exerciseName).isEmpty ? Strings.Validation.exerciseNameRequired : nil,
+            weight: ExerciseInputValidation.weightError(for: draft.weightText),
+            sets: ExerciseInputValidation.setsError(for: draft.setsText),
+            reps: ExerciseInputValidation.repsError(for: draft.repsText)
+        )
+    }
+
+    private func shouldShowNumericValidation(for exerciseID: UUID, field: ExerciseNumericField) -> Bool {
+        hasAttemptedSave || blurredNumericFields[exerciseID]?.contains(field) == true
+    }
+
+    private func cleanupBlurredFields() {
+        let validIDs = Set(drafts.map(\.id))
+        blurredNumericFields = blurredNumericFields.filter { validIDs.contains($0.key) }
     }
 }
 
