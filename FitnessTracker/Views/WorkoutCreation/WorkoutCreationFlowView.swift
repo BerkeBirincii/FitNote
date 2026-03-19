@@ -55,7 +55,7 @@ struct WorkoutCreationFlowView: View {
                         )
                     }
                 case .comparison:
-                    ComparisonSummaryView(comparisons: viewModel.comparisons) {
+                    WorkoutDeltaView(comparisons: viewModel.comparisons) {
                         Task {
                             await onCompleted()
                             dismiss()
