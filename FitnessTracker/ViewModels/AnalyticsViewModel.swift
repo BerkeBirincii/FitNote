@@ -7,6 +7,8 @@ import SwiftData
 final class AnalyticsViewModel {
     private let workoutStore: WorkoutStore
     private let deltaTolerance = 0.0001
+    private var reloadTask: Task<Void, Never>?
+    private var reloadRequestID = 0
 
     var selectedPeriod: AnalyticsPeriod = .weekly
     var referenceDate = DateHelpers.startOfDay(Date())
@@ -54,10 +56,22 @@ final class AnalyticsViewModel {
     }
 
     func reload() async {
+        reloadRequestID += 1
+        let requestID = reloadRequestID
+        errorMessage = nil
+
         do {
-            hasAnyWorkoutData = !(try workoutStore.fetchAllWorkouts().isEmpty)
-            cards = try buildCards()
+            let hasAnyWorkoutData = !(try workoutStore.fetchAllWorkouts().isEmpty)
+            let cards = try buildCards()
+
+            guard !Task.isCancelled, requestID == reloadRequestID else { return }
+            self.hasAnyWorkoutData = hasAnyWorkoutData
+            self.cards = cards
+            self.errorMessage = nil
         } catch {
+            guard !Task.isCancelled, requestID == reloadRequestID else { return }
+            hasAnyWorkoutData = false
+            cards = []
             errorMessage = error.localizedDescription
         }
     }
@@ -65,18 +79,25 @@ final class AnalyticsViewModel {
     func selectPeriod(_ period: AnalyticsPeriod) {
         selectedPeriod = period
         referenceDate = DateHelpers.startOfDay(Date())
-        Task { await reload() }
+        scheduleReload()
     }
 
     func goToPreviousPeriod() {
         referenceDate = DateHelpers.previousReferenceDate(for: selectedPeriod, from: referenceDate)
-        Task { await reload() }
+        scheduleReload()
     }
 
     func goToNextPeriod() {
         guard canNavigateForward else { return }
         referenceDate = DateHelpers.nextReferenceDate(for: selectedPeriod, from: referenceDate)
-        Task { await reload() }
+        scheduleReload()
+    }
+
+    private func scheduleReload() {
+        reloadTask?.cancel()
+        reloadTask = Task { [weak self] in
+            await self?.reload()
+        }
     }
 
     private func buildCards() throws -> [WorkoutTypeAnalyticsCard] {

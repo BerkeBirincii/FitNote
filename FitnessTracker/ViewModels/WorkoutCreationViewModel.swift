@@ -66,7 +66,16 @@ final class WorkoutCreationViewModel {
     }
 
     func saveWorkout() -> Bool {
-        guard let editor, let normalizedDraft = editor.normalizedDraft() else { return false }
+        guard let editor else {
+            errorMessage = "Unable to save workout because the editor is unavailable."
+            return false
+        }
+
+        guard let normalizedDraft = editor.normalizedDraft() else {
+            errorMessage = editor.supportingDataErrorMessage ?? "Please fix the highlighted workout details before saving."
+            return false
+        }
+
         do {
             let historical = try workoutStore.historicalSnapshots()
             let savedWorkout = try workoutStore.insertWorkout(from: normalizedDraft)
@@ -82,6 +91,7 @@ final class WorkoutCreationViewModel {
                 )
             }
             comparisons = ComparisonEngine.compare(savedExercises: savedSnapshots, allHistoricalExercises: historical)
+            errorMessage = nil
             return true
         } catch {
             errorMessage = error.localizedDescription

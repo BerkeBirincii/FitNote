@@ -11,7 +11,7 @@ final class WorkoutEditorState {
     var draft: WorkoutDraft
     var excludedWorkoutID: UUID?
     var suggestionPool: [String] = []
-    var errorMessage: String?
+    var supportingDataErrorMessage: String?
     var isBusy = false
     private var blurredNumericFields: [UUID: Set<ExerciseNumericField>] = [:]
     private var hasAttemptedSubmit = false
@@ -35,7 +35,11 @@ final class WorkoutEditorState {
         self.draft = draft
         self.excludedWorkoutID = excludedWorkoutID
         normalizeOrders()
-        try? refreshSupportingData()
+        do {
+            try refreshSupportingData()
+        } catch {
+            suggestionPool = Array(Set(ExerciseNormalizer.canonicalExercises)).sorted()
+        }
     }
 
     var dateRange: ClosedRange<Date> {
@@ -70,12 +74,18 @@ final class WorkoutEditorState {
     }
 
     func refreshSupportingData() throws {
-        let names = Set(
-            ExerciseNormalizer.canonicalExercises +
-            (try workoutStore.allStoredExerciseNames()) +
-            (try templateService.allTemplateExerciseNames())
-        )
-        suggestionPool = Array(names).sorted()
+        do {
+            let names = Set(
+                ExerciseNormalizer.canonicalExercises +
+                (try workoutStore.allStoredExerciseNames()) +
+                (try templateService.allTemplateExerciseNames())
+            )
+            suggestionPool = Array(names).sorted()
+            supportingDataErrorMessage = nil
+        } catch {
+            supportingDataErrorMessage = error.localizedDescription
+            throw error
+        }
     }
 
     func setDate(_ date: Date) {
@@ -124,7 +134,7 @@ final class WorkoutEditorState {
         draft.exercises[index].weightText = normalizedValue
 
         let exerciseID = draft.exercises[index].id
-        if value > 0 {
+        if ExerciseInputValidation.weightError(for: normalizedValue) == nil {
             visibleWeightErrorIDs.remove(exerciseID)
         }
     }

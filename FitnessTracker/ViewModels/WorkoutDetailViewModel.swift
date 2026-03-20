@@ -22,9 +22,16 @@ final class WorkoutDetailViewModel {
     }
 
     func startEditing() {
+        guard let workoutType = workout.type else {
+            editor = nil
+            isEditing = false
+            errorMessage = "This workout is missing a type and cannot be edited until a workout type is selected."
+            return
+        }
+
         let draft = WorkoutDraft(
             date: workout.date,
-            workoutType: workout.type ?? .push,
+            workoutType: workoutType,
             exercises: workout.orderedExercises.enumerated().map { index, exercise in
                 ExerciseDraft(
                     id: exercise.id,
@@ -37,6 +44,7 @@ final class WorkoutDetailViewModel {
             }
         )
         editor = WorkoutEditorState(modelContext: modelContext, draft: draft, excludedWorkoutID: workout.id)
+        errorMessage = nil
         isEditing = true
     }
 

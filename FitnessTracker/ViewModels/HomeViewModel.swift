@@ -57,6 +57,8 @@ final class HomeViewModel {
     func tapDay(_ day: CalendarDayState) {
         guard let date = day.date, !day.isFuture else { return }
         if let workout = allWorkouts.first(where: { $0.date == date }) {
+            selectedCreationDate = nil
+            isCreationPresented = false
             selectedWorkout = workout
         } else {
             selectedCreationDate = date
@@ -67,6 +69,8 @@ final class HomeViewModel {
     func tapFAB() {
         let today = DateHelpers.startOfDay(Date())
         if let workout = allWorkouts.first(where: { $0.date == today }) {
+            selectedCreationDate = nil
+            isCreationPresented = false
             selectedWorkout = workout
         } else {
             selectedCreationDate = today

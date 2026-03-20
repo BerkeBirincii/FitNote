@@ -43,12 +43,23 @@ final class TemplateEditorViewModel {
     }
 
     func delete(at offsets: IndexSet) {
-        drafts.remove(atOffsets: offsets)
+        for offset in offsets.sorted(by: >) where drafts.indices.contains(offset) {
+            drafts.remove(at: offset)
+        }
         normalizeOrders()
     }
 
     func move(from source: IndexSet, to destination: Int) {
-        drafts.move(fromOffsets: source, toOffset: destination)
+        guard !source.isEmpty else { return }
+
+        let movingDrafts = source.compactMap { drafts.indices.contains($0) ? drafts[$0] : nil }
+        var remainingDrafts = drafts.enumerated()
+            .filter { !source.contains($0.offset) }
+            .map(\.element)
+        let destinationOffset = source.filter { $0 < destination }.count
+        let adjustedDestination = max(0, min(destination - destinationOffset, remainingDrafts.count))
+        remainingDrafts.insert(contentsOf: movingDrafts, at: adjustedDestination)
+        drafts = remainingDrafts
         normalizeOrders()
     }
 
@@ -159,7 +170,6 @@ final class TemplateEditorViewModel {
             try templateService.saveTemplate(type: workoutType, drafts: normalizedDrafts)
             toastMessage = Strings.Templates.saveSuccess
             load()
-            errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -170,7 +180,6 @@ final class TemplateEditorViewModel {
             try templateService.resetTemplate(for: workoutType)
             toastMessage = Strings.Templates.resetSuccess
             load()
-            errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
         }
