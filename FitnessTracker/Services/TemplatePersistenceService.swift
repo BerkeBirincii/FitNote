@@ -73,6 +73,7 @@ struct TemplatePersistenceService {
                 for duplicate in templates.dropFirst() {
                     modelContext.delete(duplicate)
                 }
+                try modelContext.save()
             }
             return first
         }
