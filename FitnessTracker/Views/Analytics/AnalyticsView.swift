@@ -14,42 +14,42 @@ struct AnalyticsView: View {
                 }
                 .pickerStyle(.segmented)
 
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(viewModel.currentPeriodTypeLabel)
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.secondary)
-                            Text(viewModel.currentPeriodTitle)
-                                .font(.headline)
-                            Text(viewModel.currentPeriodSubtitle)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(viewModel.currentPeriodTypeLabel)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                        Text(viewModel.currentPeriodTitle)
+                            .font(.headline)
+                        Text(viewModel.currentPeriodSubtitle)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Spacer()
+
+                    HStack(spacing: 12) {
+                        Button(action: viewModel.goToPreviousPeriod) {
+                            Image(systemName: "chevron.left")
+                                .font(.callout.weight(.bold))
+                                .frame(width: 34, height: 34)
+                                .background(Color(uiColor: .systemBackground))
+                                .clipShape(Circle())
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Show previous \(viewModel.currentPeriodTypeLabel.lowercased())")
 
-                        Spacer()
-
-                        HStack(spacing: 12) {
-                            Button(action: viewModel.goToPreviousPeriod) {
-                                Image(systemName: "chevron.left")
-                                    .font(.callout.weight(.bold))
-                                    .frame(width: 34, height: 34)
-                                    .background(Color(uiColor: .systemBackground))
-                                    .clipShape(Circle())
-                            }
-                            .buttonStyle(.plain)
-
-                            Button(action: viewModel.goToNextPeriod) {
-                                Image(systemName: "chevron.right")
-                                    .font(.callout.weight(.bold))
-                                    .frame(width: 34, height: 34)
-                                    .background(Color(uiColor: .systemBackground))
-                                    .clipShape(Circle())
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(!viewModel.canNavigateForward)
-                            .opacity(viewModel.canNavigateForward ? 1 : 0.35)
+                        Button(action: viewModel.goToNextPeriod) {
+                            Image(systemName: "chevron.right")
+                                .font(.callout.weight(.bold))
+                                .frame(width: 34, height: 34)
+                                .background(Color(uiColor: .systemBackground))
+                                .clipShape(Circle())
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Show next \(viewModel.currentPeriodTypeLabel.lowercased())")
+                        .disabled(!viewModel.canNavigateForward)
+                        .opacity(viewModel.canNavigateForward ? 1 : 0.35)
                     }
                 }
                 .padding(14)

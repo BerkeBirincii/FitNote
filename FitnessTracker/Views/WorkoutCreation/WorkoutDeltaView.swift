@@ -5,7 +5,11 @@ struct ExerciseDelta: Identifiable, Hashable {
     let weightDelta: Double?
     let repsDelta: Int?
 
-    var id: String { name }
+    var id: String {
+        let weightComponent = weightDelta.map { String($0.bitPattern) } ?? "nil"
+        let repsComponent = repsDelta.map(String.init) ?? "nil"
+        return "\(name)|\(weightComponent)|\(repsComponent)"
+    }
 
     init(name: String, weightDelta: Double?, repsDelta: Int?) {
         self.name = name
@@ -34,6 +38,22 @@ enum DeltaDirection {
     static func direction(for delta: Double?) -> DeltaDirection {
         guard let delta else { return .neutral }
         return delta > 0 ? .increase : delta < 0 ? .decrease : .neutral
+    }
+
+    static func direction(for delta: Int?) -> DeltaDirection {
+        guard let delta else { return .neutral }
+        return delta > 0 ? .increase : delta < 0 ? .decrease : .neutral
+    }
+
+    static func direction(weightDelta: Double?, repsDelta: Int?) -> DeltaDirection {
+        let directions = [
+            direction(for: weightDelta),
+            direction(for: repsDelta)
+        ].filter { $0 != .neutral }
+
+        guard let firstDirection = directions.first else { return .neutral }
+        guard directions.dropFirst().allSatisfy({ $0 == firstDirection }) else { return .neutral }
+        return firstDirection
     }
 }
 
@@ -131,11 +151,11 @@ struct WorkoutDeltaView: View {
     }
 
     private var improvementCount: Int {
-        deltas.filter { DeltaDirection.direction(for: $0.weightDelta) == .increase }.count
+        deltas.filter { DeltaDirection.direction(weightDelta: $0.weightDelta, repsDelta: $0.repsDelta) == .increase }.count
     }
 
     private var regressionCount: Int {
-        deltas.filter { DeltaDirection.direction(for: $0.weightDelta) == .decrease }.count
+        deltas.filter { DeltaDirection.direction(weightDelta: $0.weightDelta, repsDelta: $0.repsDelta) == .decrease }.count
     }
 
     private var insightMessage: String? {

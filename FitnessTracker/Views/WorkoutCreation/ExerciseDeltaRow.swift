@@ -4,7 +4,7 @@ struct ExerciseDeltaRow: View {
     let delta: ExerciseDelta
 
     private var direction: DeltaDirection {
-        DeltaDirection.direction(for: delta.weightDelta)
+        DeltaDirection.direction(weightDelta: delta.weightDelta, repsDelta: delta.repsDelta)
     }
 
     var body: some View {
@@ -12,7 +12,7 @@ struct ExerciseDeltaRow: View {
             DeltaArrowIcon(direction: direction)
 
             Text(delta.name)
-                .font(.system(size: 14, weight: .medium))
+                .font(.body.weight(.medium))
                 .foregroundStyle(.primary)
                 .lineLimit(2)
 
@@ -30,17 +30,17 @@ struct ExerciseDeltaRow: View {
             VStack(alignment: .trailing, spacing: 4) {
                 if let weightDelta = delta.weightDelta {
                     Text(formattedWeightDelta(weightDelta))
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(weightColor(for: weightDelta))
                 }
 
                 if let repsDelta = delta.repsDelta {
                     HStack(spacing: 4) {
                         Image(systemName: repsSymbolName(for: repsDelta))
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.caption.weight(.semibold))
 
                         Text(formattedRepsDelta(repsDelta))
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.caption.weight(.medium))
                     }
                     .foregroundStyle(repsColor(for: repsDelta))
                 }

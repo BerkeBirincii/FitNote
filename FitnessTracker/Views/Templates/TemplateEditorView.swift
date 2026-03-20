@@ -33,121 +33,126 @@ struct TemplateEditorView: View {
     @State private var previousFocusedField: NumericField?
 
     var body: some View {
-        List {
-            Section {
-                VStack(alignment: .leading, spacing: 8) {
-                    TagBadgeView(text: viewModel.workoutType.rawValue, group: viewModel.workoutType)
-                    Text(viewModel.exerciseCountText)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                    Text(viewModel.quickAddInfoText)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+        ScrollViewReader { proxy in
+            List {
+                Section {
+                    VStack(alignment: .leading, spacing: 8) {
+                        TagBadgeView(text: viewModel.workoutType.rawValue, group: viewModel.workoutType)
+                        Text(viewModel.exerciseCountText)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Text(viewModel.quickAddInfoText)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
 
-                    if viewModel.hasUnsavedChanges {
-                        Text(Strings.Templates.unsavedChanges)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Color.accentColor)
+                        if viewModel.hasUnsavedChanges {
+                            Text(Strings.Templates.unsavedChanges)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Color.accentColor)
+                        }
                     }
+                    .padding(.vertical, 4)
                 }
-                .padding(.vertical, 4)
-            }
 
-            if viewModel.isLoading {
-                Section {
-                    HStack {
-                        Spacer()
-                        ProgressView()
-                        Spacer()
+                if viewModel.isLoading {
+                    Section {
+                        HStack {
+                            Spacer()
+                            ProgressView()
+                            Spacer()
+                        }
+                        .padding(.vertical, 12)
                     }
-                    .padding(.vertical, 12)
-                }
-            } else if viewModel.drafts.isEmpty {
-                Section {
-                    Text(Strings.Templates.emptyMessage)
-                        .foregroundStyle(.secondary)
-                }
-            } else {
-                Section {
-                    ForEach(Array(viewModel.drafts.enumerated()), id: \.element.id) { index, draft in
-                        let validation = viewModel.validation(at: index)
+                } else if viewModel.drafts.isEmpty {
+                    Section {
+                        Text(Strings.Templates.emptyMessage)
+                            .foregroundStyle(.secondary)
+                    }
+                } else {
+                    Section {
+                        ForEach(Array(viewModel.drafts.enumerated()), id: \.element.id) { index, draft in
+                            let validation = viewModel.validation(at: index)
 
-                        VStack(alignment: .leading, spacing: 12) {
-                            ExerciseNameTextField(
-                                title: Strings.WorkoutCreation.exerciseName,
-                                text: Binding(get: { draft.exerciseName }, set: { viewModel.updateExerciseName(at: index, value: $0) }),
-                                suggestions: viewModel.suggestions(for: draft.exerciseName),
-                                onSuggestionSelected: { viewModel.updateExerciseName(at: index, value: $0) },
-                                onCommit: { viewModel.commitExerciseName(at: index) }
-                            )
+                            VStack(alignment: .leading, spacing: 12) {
+                                ExerciseNameTextField(
+                                    title: Strings.WorkoutCreation.exerciseName,
+                                    text: Binding(get: { draft.exerciseName }, set: { viewModel.updateExerciseName(at: index, value: $0) }),
+                                    suggestions: viewModel.suggestions(for: draft.exerciseName),
+                                    onSuggestionSelected: { viewModel.updateExerciseName(at: index, value: $0) },
+                                    onCommit: { viewModel.commitExerciseName(at: index) }
+                                )
 
-                            if let error = validation.exerciseName {
-                                validationText(error)
-                            }
-
-                            VStack(alignment: .leading, spacing: 8) {
-                                TextField("0,0 kg", text: Binding(get: { draft.weightText }, set: { viewModel.updateWeight(at: index, value: $0) }))
-                                    .keyboardType(.decimalPad)
-                                    .focused($focusedField, equals: .weight(draft.id))
-                                    .padding(12)
-                                    .background(Color(uiColor: .secondarySystemBackground))
-                                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-
-                                if let error = validation.weight {
+                                if let error = validation.exerciseName {
                                     validationText(error)
                                 }
-                            }
 
-                            HStack(alignment: .top, spacing: 12) {
                                 VStack(alignment: .leading, spacing: 8) {
-                                    TextField("3", text: Binding(get: { draft.setsText }, set: { viewModel.updateSets(at: index, value: $0) }))
-                                        .keyboardType(.numberPad)
-                                        .focused($focusedField, equals: .sets(draft.id))
+                                    TextField("0,0 kg", text: Binding(get: { draft.weightText }, set: { viewModel.updateWeight(at: index, value: $0) }))
+                                        .keyboardType(.decimalPad)
+                                        .focused($focusedField, equals: .weight(draft.id))
                                         .padding(12)
                                         .background(Color(uiColor: .secondarySystemBackground))
                                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
-                                    if let error = validation.sets {
+                                    if let error = validation.weight {
                                         validationText(error)
                                     }
                                 }
 
-                                VStack(alignment: .leading, spacing: 8) {
-                                    TextField("8", text: Binding(get: { draft.repsText }, set: { viewModel.updateReps(at: index, value: $0) }))
-                                    .keyboardType(.numberPad)
-                                        .focused($focusedField, equals: .reps(draft.id))
-                                        .padding(12)
-                                        .background(Color(uiColor: .secondarySystemBackground))
-                                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                HStack(alignment: .top, spacing: 12) {
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        TextField(Strings.WorkoutCreation.setsPlaceholder, text: Binding(get: { draft.setsText }, set: { viewModel.updateSets(at: index, value: $0) }))
+                                            .keyboardType(.numberPad)
+                                            .focused($focusedField, equals: .sets(draft.id))
+                                            .padding(12)
+                                            .background(Color(uiColor: .secondarySystemBackground))
+                                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
-                                    if let error = validation.reps {
-                                        validationText(error)
+                                        if let error = validation.sets {
+                                            validationText(error)
+                                        }
+                                    }
+
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        TextField(Strings.WorkoutCreation.repsPlaceholder, text: Binding(get: { draft.repsText }, set: { viewModel.updateReps(at: index, value: $0) }))
+                                            .keyboardType(.numberPad)
+                                            .focused($focusedField, equals: .reps(draft.id))
+                                            .padding(12)
+                                            .background(Color(uiColor: .secondarySystemBackground))
+                                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+                                        if let error = validation.reps {
+                                            validationText(error)
+                                        }
                                     }
                                 }
                             }
+                            .padding(.vertical, 8)
+                            .id(draft.id)
                         }
-                        .padding(.vertical, 8)
+                        .onDelete(perform: viewModel.delete)
+                        .onMove(perform: viewModel.move)
                     }
-                    .onDelete(perform: viewModel.delete)
-                    .onMove(perform: viewModel.move)
-                }
-            }
-
-            Section {
-                Button(Strings.General.addExercise) {
-                    viewModel.addExercise()
                 }
 
-                Button(Strings.WorkoutCreation.saveTemplate) {
-                    viewModel.save()
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(!viewModel.canAttemptSave)
+                Section {
+                    Button(Strings.General.addExercise) {
+                        handleAddExercise(with: proxy)
+                    }
 
-                Button(Strings.General.resetToDefault, role: .destructive) {
-                    viewModel.resetToDefault()
+                    Button(Strings.WorkoutCreation.saveTemplate) {
+                        dismissKeyboard()
+                        viewModel.save()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(!viewModel.canAttemptSave)
+
+                    Button(Strings.General.resetToDefault, role: .destructive) {
+                        dismissKeyboard()
+                        viewModel.resetToDefault()
+                    }
+                    .disabled(viewModel.isSaving)
                 }
-                .disabled(viewModel.isSaving)
             }
         }
         .navigationTitle(viewModel.workoutType.rawValue)
@@ -181,8 +186,14 @@ struct TemplateEditorView: View {
         .overlay(alignment: .bottom) {
             if let toast = viewModel.toastMessage {
                 ToastOverlayView(message: toast)
-                    .task {
-                        try? await Task.sleep(for: .seconds(2))
+                    .task(id: toast) {
+                        do {
+                            try await Task.sleep(for: .seconds(2))
+                        } catch {
+                            return
+                        }
+
+                        guard !Task.isCancelled, viewModel.toastMessage == toast else { return }
                         viewModel.toastMessage = nil
                     }
             }
@@ -220,5 +231,28 @@ struct TemplateEditorView: View {
         Text(text)
             .font(.caption)
             .foregroundStyle(.red)
+    }
+
+    private func handleAddExercise(with proxy: ScrollViewProxy) {
+        dismissKeyboard()
+        if editMode == .active {
+            withAnimation(.easeInOut) {
+                editMode = .inactive
+            }
+        }
+
+        viewModel.addExercise()
+
+        guard let newExerciseID = viewModel.drafts.last?.id else { return }
+        DispatchQueue.main.async {
+            withAnimation(.easeInOut) {
+                proxy.scrollTo(newExerciseID, anchor: .bottom)
+            }
+        }
+    }
+
+    private func dismissKeyboard() {
+        focusedField = nil
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 }

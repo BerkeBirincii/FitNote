@@ -4,17 +4,7 @@ struct WorkoutTypeSelectionView: View {
     let onSelected: (WorkoutType) -> Void
 
     @State private var selected: WorkoutType?
-
-    private let groups: [(type: WorkoutType, muscles: [String], side: String)] = [
-        (.push, ["chest", "triceps", "deltoids"], "front"),
-        (.pull, ["upper-back", "trapezius"], "back"),
-        (.legs, ["quadriceps"], "front"),
-        (.chest, ["chest"], "front"),
-        (.back, ["upper-back", "trapezius", "lower-back"], "back"),
-        (.shoulders, ["deltoids"], "front"),
-        (.arms, ["biceps"], "front"),
-        (.abs, ["abs", "obliques"], "front"),
-    ]
+    private let groups = WorkoutType.allCases
 
     private let columns = [GridItem(.flexible()), GridItem(.flexible())]
 
@@ -38,18 +28,17 @@ struct WorkoutTypeSelectionView: View {
                     .padding(.bottom, 8)
 
                 LazyVGrid(columns: columns, spacing: 12) {
-                    ForEach(groups, id: \.type) { group in
-                        WorkoutTypeCard(
-                            title: group.type.rawValue,
-                            muscles: group.muscles,
-                            side: group.side,
-                            isSelected: selected == group.type
-                        )
-                        .contentShape(RoundedRectangle(cornerRadius: 16))
-                        .onTapGesture {
-                            selected = group.type
-                            onSelected(group.type)
+                    ForEach(groups) { group in
+                        Button {
+                            selected = group
+                            onSelected(group)
+                        } label: {
+                            WorkoutTypeCard(
+                                type: group,
+                                isSelected: selected == group
+                            )
                         }
+                        .buttonStyle(.plain)
                     }
                 }
                 .padding(.horizontal)

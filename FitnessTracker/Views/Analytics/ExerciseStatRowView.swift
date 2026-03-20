@@ -42,16 +42,18 @@ struct ExerciseStatRowView: View {
     }
 
     private var deltaColor: Color {
-        if stat.previousPeriodText == "—" {
+        let hasPositiveDelta = (stat.weightDelta ?? 0) > 0 || (stat.repsDelta ?? 0) > 0
+        let hasNegativeDelta = (stat.weightDelta ?? 0) < 0 || (stat.repsDelta ?? 0) < 0
+
+        if hasPositiveDelta == hasNegativeDelta {
             return .secondary
         }
-        if stat.previousPeriodText.contains("+") {
+
+        if hasPositiveDelta {
             return .green
         }
-        if stat.previousPeriodText.contains("-") {
-            return .red
-        }
-        return .secondary
+
+        return .red
     }
 
     @ViewBuilder

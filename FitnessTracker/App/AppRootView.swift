@@ -20,7 +20,6 @@ struct RootTabView: View {
     @State private var homeViewModel: HomeViewModel
     @State private var analyticsViewModel: AnalyticsViewModel
     @State private var selectedTab: AppTab = .home
-    @State private var lastContentTab: AppTab = .home
     @State private var selectedDetent: PresentationDetent = .medium
 
     init(modelContext: ModelContext) {
@@ -30,66 +29,68 @@ struct RootTabView: View {
     }
 
     var body: some View {
-        @Bindable var homeViewModel = homeViewModel
+        @Bindable var bindableHomeViewModel = homeViewModel
 
-        TabView(selection: $selectedTab) {
-            Color.clear
-                .tag(AppTab.create)
-                .tabItem {
-                    Image(systemName: "plus.circle")
-                }
-
+        TabView(selection: tabSelection) {
             NavigationStack {
-                HomeView(viewModel: homeViewModel)
+                HomeView(viewModel: bindableHomeViewModel)
             }
             .tag(AppTab.home)
             .tabItem {
-                Image(systemName: "house")
+                Label(Strings.Home.title, systemImage: "house")
             }
+
+            EmptyView()
+                .tag(AppTab.create)
+                .tabItem {
+                    Label("Create", systemImage: "plus.circle")
+                }
 
             NavigationStack {
                 AnalyticsView(viewModel: analyticsViewModel)
             }
             .tag(AppTab.analytics)
             .tabItem {
-                Image(systemName: "chart.bar")
+                Label(Strings.Analytics.title, systemImage: "chart.bar")
             }
         }
-        .onChange(of: selectedTab) { _, newValue in
-            guard newValue != .create else {
-                homeViewModel.tapFAB()
-                selectedTab = lastContentTab
-                return
-            }
-            lastContentTab = newValue
-        }
-        .fullScreenCover(isPresented: $homeViewModel.isCreationPresented, onDismiss: {
-            Task {
-                try? await homeViewModel.refresh()
-                await analyticsViewModel.reload()
-            }
-        }) {
-            if let date = homeViewModel.selectedCreationDate {
+        .fullScreenCover(isPresented: creationPresentationBinding, onDismiss: dismissCreationFlow) {
+            if let date = bindableHomeViewModel.selectedCreationDate {
                 WorkoutCreationFlowView(
                     viewModel: WorkoutCreationViewModel(modelContext: modelContext, initialDate: date),
                     onCompleted: {
-                        try? await homeViewModel.refresh()
-                        await analyticsViewModel.reload()
+                        await refreshContent()
                     }
                 )
+            } else {
+                VStack(spacing: 20) {
+                    ContentUnavailableView(
+                        "Workout creation unavailable",
+                        systemImage: "calendar.badge.exclamationmark",
+                        description: Text("Pick a valid workout date and try again.")
+                    )
+
+                    Button(Strings.General.close, action: dismissCreationFlow)
+                        .buttonStyle(.borderedProminent)
+                }
+                .padding()
             }
         }
-        .sheet(item: $homeViewModel.selectedWorkout, onDismiss: {
+        .sheet(item: $bindableHomeViewModel.selectedWorkout, onDismiss: {
             Task {
-                try? await homeViewModel.refresh()
-                await analyticsViewModel.reload()
+                await refreshContent()
             }
         }) { workout in
             DayDetailPopupView(
                 viewModel: WorkoutDetailViewModel(modelContext: modelContext, workout: workout),
                 onChanged: {
-                    try? await homeViewModel.refresh()
-                    await analyticsViewModel.reload()
+                    await refreshContent()
+                },
+                onDeleted: { workoutID in
+                    homeViewModel.handleDeletedWorkout(id: workoutID)
+                    Task {
+                        await analyticsViewModel.reload()
+                    }
                 }
             )
             .presentationDetents([.medium, .large], selection: $selectedDetent)
@@ -102,6 +103,48 @@ struct RootTabView: View {
             await homeViewModel.bootstrap()
             await analyticsViewModel.reload()
         }
+    }
+
+    private var tabSelection: Binding<AppTab> {
+        Binding(
+            get: { selectedTab },
+            set: { newValue in
+                guard newValue != .create else {
+                    homeViewModel.tapFAB()
+                    if homeViewModel.selectedCreationDate == nil, homeViewModel.selectedWorkout == nil {
+                        homeViewModel.errorMessage = "Unable to open workout creation without a valid date."
+                    }
+                    return
+                }
+
+                selectedTab = newValue
+            }
+        )
+    }
+
+    private var creationPresentationBinding: Binding<Bool> {
+        Binding(
+            get: { homeViewModel.selectedCreationDate != nil },
+            set: { isPresented in
+                guard !isPresented else { return }
+                dismissCreationFlow()
+            }
+        )
+    }
+
+    private func dismissCreationFlow() {
+        homeViewModel.selectedCreationDate = nil
+        homeViewModel.isCreationPresented = false
+    }
+
+    private func refreshContent() async {
+        do {
+            try await homeViewModel.refresh()
+        } catch {
+            homeViewModel.errorMessage = error.localizedDescription
+        }
+
+        await analyticsViewModel.reload()
     }
 }
 

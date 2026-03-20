@@ -6,7 +6,7 @@ struct ComparisonSummaryView: View {
 
     var body: some View {
         List {
-            if comparisons.allSatisfy(\.isNew) {
+            if !comparisons.isEmpty && comparisons.allSatisfy(\.isNew) {
                 Section {
                     EmptyStateView(
                         icon: "star",

@@ -63,7 +63,13 @@ struct ExerciseWeightField: View {
             return
         }
 
-        weight = FormatHelpers.parseWeight(sanitized) ?? 0
+        guard !sanitized.isEmpty else {
+            weight = 0
+            return
+        }
+
+        guard let parsedWeight = FormatHelpers.parseWeight(sanitized) else { return }
+        weight = parsedWeight
     }
 
     private func sanitize(_ input: String) -> String {
@@ -121,6 +127,11 @@ struct ExerciseCountField: View {
                 }
                 .modifier(ShakeEffect(animatableData: shakeProgress))
                 .animation(.easeInOut(duration: 0.18), value: showError)
+                .onChange(of: text, initial: false) { _, newValue in
+                    let sanitized = newValue.filter(\.isNumber)
+                    guard sanitized != newValue else { return }
+                    text = sanitized
+                }
                 .onChange(of: shakeTrigger, initial: false) { _, _ in
                     animateShake()
                 }

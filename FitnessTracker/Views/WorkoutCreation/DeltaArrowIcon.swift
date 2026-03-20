@@ -13,6 +13,7 @@ struct DeltaArrowIcon: View {
                 .foregroundStyle(symbolColor)
         }
         .frame(width: 18, height: 18)
+        .accessibilityHidden(true)
     }
 
     private var backgroundColor: Color {

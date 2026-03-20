@@ -10,21 +10,21 @@ struct ExerciseNameTextField: View {
     @FocusState private var isFocused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            TextField(title, text: $text)
-                .textInputAutocapitalization(.words)
-                .autocorrectionDisabled()
-                .focused($isFocused)
-                .submitLabel(.next)
-                .onSubmit(onCommit)
-                .padding(12)
-                .background(Color(uiColor: .secondarySystemBackground))
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        }
+        let uniqueSuggestions = deduplicatedSuggestions
+
+        TextField(title, text: $text)
+            .textInputAutocapitalization(.words)
+            .autocorrectionDisabled()
+            .focused($isFocused)
+            .submitLabel(.next)
+            .onSubmit(onCommit)
+            .padding(12)
+            .background(Color(uiColor: .secondarySystemBackground))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(alignment: .bottomLeading) {
-            if isFocused && !suggestions.isEmpty && text.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2 {
+            if isFocused && !uniqueSuggestions.isEmpty && text.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2 {
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(suggestions, id: \.self) { suggestion in
+                    ForEach(uniqueSuggestions, id: \.self) { suggestion in
                         Button {
                             text = suggestion
                             onSuggestionSelected(suggestion)
@@ -37,7 +37,7 @@ struct ExerciseNameTextField: View {
                         }
                         .buttonStyle(.plain)
 
-                        if suggestion != suggestions.last {
+                        if suggestion != uniqueSuggestions.last {
                             Divider()
                         }
                     }
@@ -50,5 +50,10 @@ struct ExerciseNameTextField: View {
             }
         }
         .zIndex(isFocused ? 1 : 0)
+    }
+
+    private var deduplicatedSuggestions: [String] {
+        var seen = Set<String>()
+        return suggestions.filter { seen.insert($0).inserted }
     }
 }

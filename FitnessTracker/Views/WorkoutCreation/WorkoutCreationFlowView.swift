@@ -26,18 +26,26 @@ struct WorkoutCreationFlowView: View {
                 case .typeSelection:
                     WorkoutTypeSelectionView { type in
                         viewModel.prepareEditor(for: type)
-                        path.append(.editor)
+                        if viewModel.editor != nil {
+                            path.append(.editor)
+                        }
                     }
                 case .editor:
                     if let editor = viewModel.editor {
                         ExerciseTableView(
                             editor: editor,
-                            actionTitle: Strings.General.preview,
-                            helperText: viewModel.quickAddSourceDescription
+                            actionTitle: Strings.General.preview
                         ) {
                             path.append(.preview)
                         }
                         .navigationTitle(viewModel.selectedType?.rawValue ?? Strings.General.customWorkout)
+                    } else {
+                        unavailableStateView(
+                            title: "Workout editor unavailable",
+                            message: "The workout editor could not be prepared for this flow.",
+                            actionTitle: Strings.General.close,
+                            action: dismiss.callAsFunction
+                        )
                     }
                 case .preview:
                     if let editor = viewModel.editor {
@@ -52,6 +60,13 @@ struct WorkoutCreationFlowView: View {
                                 }
                             },
                             isSaving: false
+                        )
+                    } else {
+                        unavailableStateView(
+                            title: "Workout preview unavailable",
+                            message: "Return to workout setup and try again.",
+                            actionTitle: "Choose Type Again",
+                            action: { path = [.typeSelection] }
                         )
                     }
                 case .comparison:
@@ -86,5 +101,21 @@ struct WorkoutCreationFlowView: View {
                 Text(viewModel.errorMessage ?? "")
             }
         )
+    }
+
+    @ViewBuilder
+    private func unavailableStateView(
+        title: String,
+        message: String,
+        actionTitle: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        VStack(spacing: 20) {
+            ContentUnavailableView(title, systemImage: "exclamationmark.triangle", description: Text(message))
+
+            Button(actionTitle, action: action)
+                .buttonStyle(.borderedProminent)
+        }
+        .padding()
     }
 }

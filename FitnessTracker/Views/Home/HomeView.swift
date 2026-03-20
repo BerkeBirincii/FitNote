@@ -29,22 +29,24 @@ struct HomeView: View {
                         )
                     } else {
                         ForEach(viewModel.recentWorkouts) { workout in
-                            VStack(alignment: .leading, spacing: 8) {
-                                HStack {
-                                    Text(DateHelpers.shortDate(workout.date))
-                                        .font(.headline)
-                                    Spacer()
-                                    TagBadgeView(text: workout.type?.rawValue ?? workout.workoutType, group: workout.type)
-                                }
-                                Text(Strings.Home.exerciseCount(workout.orderedExercises.count))
-                                    .foregroundStyle(.secondary)
-                            }
-                            .padding(16)
-                            .background(Color(uiColor: .secondarySystemBackground))
-                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            .onTapGesture {
+                            Button {
                                 viewModel.selectedWorkout = workout
+                            } label: {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    HStack {
+                                        Text(DateHelpers.shortDate(workout.date))
+                                            .font(.headline)
+                                        Spacer()
+                                        TagBadgeView(text: workout.type?.rawValue ?? workout.workoutType, group: workout.type)
+                                    }
+                                    Text(Strings.Home.exerciseCount(workout.orderedExercises.count))
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding(16)
+                                .background(Color(uiColor: .secondarySystemBackground))
+                                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             }
+                            .buttonStyle(.plain)
                         }
                     }
                 }

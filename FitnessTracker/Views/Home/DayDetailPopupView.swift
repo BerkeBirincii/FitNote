@@ -5,12 +5,13 @@ struct DayDetailPopupView: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable var viewModel: WorkoutDetailViewModel
     let onChanged: () async -> Void
+    let onDeleted: (UUID) -> Void
 
     var body: some View {
         NavigationStack {
             Group {
                 if viewModel.isEditing, let editor = viewModel.editor {
-                    ExerciseTableView(editor: editor, actionTitle: Strings.General.saveChanges, helperText: nil) {
+                    ExerciseTableView(editor: editor, actionTitle: Strings.General.saveChanges) {
                         if viewModel.saveChanges() {
                             Task { await onChanged() }
                         }
@@ -72,8 +73,14 @@ struct DayDetailPopupView: View {
         .overlay(alignment: .bottom) {
             if let toast = viewModel.toastMessage {
                 ToastOverlayView(message: toast)
-                    .task {
-                        try? await Task.sleep(for: .seconds(2))
+                    .task(id: toast) {
+                        do {
+                            try await Task.sleep(for: .seconds(2))
+                        } catch {
+                            return
+                        }
+
+                        guard !Task.isCancelled, viewModel.toastMessage == toast else { return }
                         viewModel.toastMessage = nil
                     }
             }
@@ -84,11 +91,9 @@ struct DayDetailPopupView: View {
         ) {
             Button(Strings.General.cancel, role: .cancel) { }
             Button(Strings.General.delete, role: .destructive) {
+                let deletedWorkoutID = viewModel.workout.id
                 if viewModel.deleteWorkout() {
-                    Task {
-                        await onChanged()
-                        dismiss()
-                    }
+                    onDeleted(deletedWorkoutID)
                 }
             }
         } message: {
