@@ -9,8 +9,14 @@ final class AnalyticsViewModelTests: XCTestCase {
         let store = WorkoutStore(modelContext: context)
         let today = DateHelpers.startOfDay(Date())
         let currentWeekDate = today
-        let anotherCurrentDate = DateHelpers.calendar.date(byAdding: .day, value: -1, to: today)!
-        let previousWeekDate = DateHelpers.calendar.date(byAdding: .day, value: -7, to: today)!
+        let currentWeekRange = DateHelpers.weekRange(containing: today)
+        let anotherCurrentDate = try XCTUnwrap(
+            [-1, 1, -2, 2, -3, 3]
+                .compactMap { DateHelpers.calendar.date(byAdding: .day, value: $0, to: today) }
+                .map(DateHelpers.startOfDay)
+                .first { DateHelpers.contains($0, in: currentWeekRange) }
+        )
+        let previousWeekDate = try XCTUnwrap(DateHelpers.calendar.date(byAdding: .day, value: -7, to: today))
 
         _ = try store.insertWorkout(
             from: WorkoutDraft(
@@ -71,8 +77,9 @@ final class AnalyticsViewModelTests: XCTestCase {
         viewModel.goToPreviousPeriod()
         XCTAssertNotEqual(viewModel.referenceDate, initialReferenceDate)
 
+        let expectedCurrentDate = DateHelpers.startOfDay(Date())
         viewModel.selectPeriod(.monthly)
-        XCTAssertEqual(viewModel.referenceDate, DateHelpers.startOfDay(Date()))
+        XCTAssertEqual(viewModel.referenceDate, expectedCurrentDate)
         XCTAssertFalse(viewModel.canNavigateForward)
     }
 
