@@ -3,3 +3,6 @@
 # Xcode user-specific workspace data
 *.xcuserstate
 xcuserdata/
+
+# Generated build artifacts
+.codex/DerivedData/
