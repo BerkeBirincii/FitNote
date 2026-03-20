@@ -40,6 +40,7 @@ enum DateHelpers {
     static func monthDays(for month: Date, workoutDates: Set<Date>) -> [CalendarDayState] {
         let monthStart = monthStart(for: month)
         guard let dayRange = calendar.range(of: .day, in: .month, for: monthStart) else { return [] }
+        let normalizedWorkoutDates = Set(workoutDates.map(startOfDay))
 
         let firstWeekdayIndex = (calendar.component(.weekday, from: monthStart) - calendar.firstWeekday + 7) % 7
         var items: [CalendarDayState] = (0..<firstWeekdayIndex).map { index in
@@ -63,7 +64,7 @@ enum DateHelpers {
                     dayNumber: "\(day)",
                     isToday: calendar.isDateInToday(normalized),
                     isFuture: isFuture(normalized),
-                    hasWorkout: workoutDates.contains(normalized)
+                    hasWorkout: normalizedWorkoutDates.contains(normalized)
                 )
             )
         }
@@ -103,7 +104,8 @@ enum DateHelpers {
         case .weekly:
             calendar.date(byAdding: .day, value: -7, to: referenceDate) ?? referenceDate
         case .monthly:
-            calendar.date(byAdding: .month, value: -1, to: referenceDate) ?? referenceDate
+            let anchor = monthStart(for: referenceDate)
+            return calendar.date(byAdding: .month, value: -1, to: anchor) ?? anchor
         }
     }
 
@@ -112,7 +114,8 @@ enum DateHelpers {
         case .weekly:
             calendar.date(byAdding: .day, value: 7, to: referenceDate) ?? referenceDate
         case .monthly:
-            calendar.date(byAdding: .month, value: 1, to: referenceDate) ?? referenceDate
+            let anchor = monthStart(for: referenceDate)
+            return calendar.date(byAdding: .month, value: 1, to: anchor) ?? anchor
         }
     }
 

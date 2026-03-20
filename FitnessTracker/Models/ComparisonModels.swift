@@ -11,11 +11,29 @@ struct ExerciseSnapshot: Hashable {
 }
 
 struct ExerciseComparison: Identifiable, Hashable {
-    let id = UUID()
+    var id: String {
+        let weightComponent = weightDelta.map { String($0.bitPattern) } ?? "nil"
+        let repsComponent = repsDelta.map(String.init) ?? "nil"
+        return "\(exerciseName)|\(weightComponent)|\(repsComponent)|\(isNew)"
+    }
     let exerciseName: String
     let weightDelta: Double?
     let repsDelta: Int?
     let isNew: Bool
+
+    static func == (lhs: ExerciseComparison, rhs: ExerciseComparison) -> Bool {
+        lhs.exerciseName == rhs.exerciseName &&
+        lhs.weightDelta?.bitPattern == rhs.weightDelta?.bitPattern &&
+        lhs.repsDelta == rhs.repsDelta &&
+        lhs.isNew == rhs.isNew
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(exerciseName)
+        hasher.combine(weightDelta?.bitPattern)
+        hasher.combine(repsDelta)
+        hasher.combine(isNew)
+    }
 
     var summaryText: String {
         if isNew {

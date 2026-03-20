@@ -20,7 +20,8 @@ enum FormatHelpers {
     static func parsePositiveInt(_ input: String) -> Int? {
         let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
-        return Int(trimmed)
+        guard let value = Int(trimmed), value > 0 else { return nil }
+        return value
     }
 
     static func decimalString(_ value: Double) -> String {
