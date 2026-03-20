@@ -228,10 +228,3 @@ final class TemplateEditorViewModel {
         blurredNumericFields = blurredNumericFields.filter { validIDs.contains($0.key) }
     }
 }
-
-private extension Array where Element: Hashable {
-    func uniqued() -> [Element] {
-        var seen = Set<Element>()
-        return filter { seen.insert($0).inserted }
-    }
-}

@@ -7,7 +7,6 @@ enum Strings {
     }
 
     enum General {
-        static let appName = "FitnessTracker"
         static let errorTitle = "Hata"
         static let done = "Bitti"
         static let cancel = "İptal"
@@ -65,6 +64,8 @@ enum Strings {
         static let weight = "Ağırlık"
         static let sets = "Set"
         static let reps = "Tekrar"
+        static let setsPlaceholder = "3 Set"
+        static let repsPlaceholder = "8 Tekrar"
         static let addExercise = "Hareket Ekle"
         static let deleteWorkout = "Antrenmanı Sil"
         static let deleteWorkoutConfirmationTitle = "Antrenmanı silmek istiyor musun?"
@@ -74,7 +75,6 @@ enum Strings {
         static let firstSessionMessage = "İlk karşılaştırma burada görünecek."
         static let saveTemplate = "Şablonu Kaydet"
         static let noExercisesPreview = "Henüz hareket yok."
-        static let loadedSavedTemplate = "Kaydedilmiş şablon yüklendi."
     }
 
     enum Validation {

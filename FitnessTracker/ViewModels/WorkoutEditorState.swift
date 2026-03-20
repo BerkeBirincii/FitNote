@@ -22,9 +22,6 @@ final class WorkoutEditorState {
     private var shakingWeightExerciseID: UUID?
     private var shakingSetsExerciseID: UUID?
     private var shakingRepsExerciseID: UUID?
-    private(set) var weightValidationRevision = 0
-    private(set) var setsValidationRevision = 0
-    private(set) var repsValidationRevision = 0
     private(set) var weightShakeRevision = 0
     private(set) var setsShakeRevision = 0
     private(set) var repsShakeRevision = 0
@@ -174,9 +171,6 @@ final class WorkoutEditorState {
         visibleRepsErrorIDs = invalidRepsExerciseIDs()
         firstInvalidExerciseID = firstInvalidExerciseIDForSubmit()
         clearShakeTargets()
-        weightValidationRevision += 1
-        setsValidationRevision += 1
-        repsValidationRevision += 1
         return isValid
     }
 
@@ -193,21 +187,6 @@ final class WorkoutEditorState {
     func shouldShowRepsError(at index: Int) -> Bool {
         guard draft.exercises.indices.contains(index) else { return false }
         return visibleRepsErrorIDs.contains(draft.exercises[index].id)
-    }
-
-    func weightFieldID(at index: Int) -> String {
-        guard draft.exercises.indices.contains(index) else { return "missing-weight-field-\(index)" }
-        return "\(draft.exercises[index].id.uuidString)-\(weightValidationRevision)"
-    }
-
-    func setsFieldID(at index: Int) -> String {
-        guard draft.exercises.indices.contains(index) else { return "missing-sets-field-\(index)" }
-        return "\(draft.exercises[index].id.uuidString)-sets-\(setsValidationRevision)"
-    }
-
-    func repsFieldID(at index: Int) -> String {
-        guard draft.exercises.indices.contains(index) else { return "missing-reps-field-\(index)" }
-        return "\(draft.exercises[index].id.uuidString)-reps-\(repsValidationRevision)"
     }
 
     func weightShakeTrigger(at index: Int) -> Int {
@@ -414,12 +393,5 @@ final class WorkoutEditorState {
     private func isRepsInvalidForSubmit(_ exercise: ExerciseDraft) -> Bool {
         guard let reps = FormatHelpers.parsePositiveInt(exercise.repsText) else { return true }
         return reps <= 0
-    }
-}
-
-private extension Array where Element: Hashable {
-    func uniqued() -> [Element] {
-        var seen = Set<Element>()
-        return filter { seen.insert($0).inserted }
     }
 }

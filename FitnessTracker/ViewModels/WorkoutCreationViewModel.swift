@@ -5,8 +5,8 @@ import SwiftData
 @MainActor
 @Observable
 final class WorkoutCreationViewModel {
-    private let templateService: TemplatePersistenceService
     private let workoutStore: WorkoutStore
+    private let templateService: TemplatePersistenceService
     private let modelContext: ModelContext
 
     var selectedMode: WorkoutMode?
@@ -14,12 +14,11 @@ final class WorkoutCreationViewModel {
     var editor: WorkoutEditorState?
     var comparisons: [ExerciseComparison] = []
     var errorMessage: String?
-    var quickAddSourceDescription: String?
 
     init(modelContext: ModelContext, initialDate: Date) {
         self.modelContext = modelContext
-        self.templateService = TemplatePersistenceService(modelContext: modelContext)
         self.workoutStore = WorkoutStore(modelContext: modelContext)
+        self.templateService = TemplatePersistenceService(modelContext: modelContext)
         self.initialDate = DateHelpers.startOfDay(initialDate)
     }
 
@@ -31,38 +30,25 @@ final class WorkoutCreationViewModel {
 
     func prepareEditor(for type: WorkoutType) {
         selectedType = type
+        let exercises: [ExerciseDraft]
         do {
-            let exercises: [ExerciseDraft]
             switch selectedMode {
             case .quickAdd:
-                try templateService.seedTemplatesIfNeeded()
-                let templateDrafts = try templateService.templateDrafts(for: type)
-                let safeDrafts = templateDrafts.isEmpty ? DefaultExerciseProvider.templateDrafts(for: type) : templateDrafts
-                exercises = safeDrafts.enumerated().map { index, draft in
-                    ExerciseDraft(
-                        exerciseName: draft.exerciseName,
-                        weightText: draft.weightText,
-                        setsText: draft.setsText,
-                        repsText: draft.repsText,
-                        order: index
-                    )
-                }
-                quickAddSourceDescription = Strings.WorkoutCreation.loadedSavedTemplate
+                exercises = try templateService.quickAddDrafts(for: type)
             case .manualAdd, .none:
                 exercises = []
-                quickAddSourceDescription = nil
             }
-
-            editor = WorkoutEditorState(
-                modelContext: modelContext,
-                draft: WorkoutDraft(date: initialDate, workoutType: type, exercises: exercises),
-                excludedWorkoutID: nil
-            )
             errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
-            quickAddSourceDescription = nil
+            exercises = []
         }
+
+        editor = WorkoutEditorState(
+            modelContext: modelContext,
+            draft: WorkoutDraft(date: initialDate, workoutType: type, exercises: exercises),
+            excludedWorkoutID: nil
+        )
     }
 
     func saveWorkout() -> Bool {

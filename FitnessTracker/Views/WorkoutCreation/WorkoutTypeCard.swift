@@ -1,29 +1,27 @@
 import SwiftUI
 
 struct WorkoutTypeCard: View {
-    let title: String
-    let muscles: [String]
-    let side: String
+    let type: WorkoutType
     var isSelected: Bool = false
 
     var body: some View {
-        VStack(spacing: 6) {
-            MuscleIconView(muscles: muscles, side: side)
-                .frame(width: 70, height: 90)
+        VStack(spacing: 8) {
+            MuscleIconView(muscles: type.illustrationMuscles, side: type.illustrationSide)
+                .frame(width: 70, height: 94)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
 
-            Text(title)
+            Text(type.rawValue)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundColor(.primary)
+                .foregroundStyle(.primary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
         .padding(.horizontal, 6)
-        .background(isSelected ? Color.blue.opacity(0.12) : Color(.systemGray6))
+        .background(isSelected ? Color.accentColor.opacity(0.12) : Color(uiColor: .secondarySystemBackground))
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay(
             RoundedRectangle(cornerRadius: 16)
-                .stroke(isSelected ? Color.blue : Color.clear, lineWidth: 2)
+                .stroke(isSelected ? Color.accentColor : Color.primary.opacity(0.06), lineWidth: isSelected ? 1.5 : 1)
         )
     }
 }

@@ -34,13 +34,6 @@ struct WorkoutStore {
         return try modelContext.fetch(descriptor)
     }
 
-    func fetchWorkout(on date: Date) throws -> Workout? {
-        let normalized = DateHelpers.startOfDay(date)
-        var descriptor = FetchDescriptor<Workout>(predicate: #Predicate { $0.date == normalized })
-        descriptor.fetchLimit = 1
-        return try modelContext.fetch(descriptor).first
-    }
-
     func workoutExists(on date: Date, excluding workoutID: UUID? = nil) throws -> Bool {
         let normalized = DateHelpers.startOfDay(date)
         let workouts = try modelContext.fetch(FetchDescriptor<Workout>())
@@ -62,11 +55,10 @@ struct WorkoutStore {
         return Array(Set(names)).sorted()
     }
 
-    func historicalSnapshots(excluding workoutID: UUID? = nil) throws -> [ExerciseSnapshot] {
+    func historicalSnapshots() throws -> [ExerciseSnapshot] {
         let workouts = try fetchAllWorkouts()
         return workouts.flatMap { workout in
-            workout.orderedExercises.compactMap { exercise in
-                guard workout.id != workoutID else { return nil }
+            workout.orderedExercises.map { exercise in
                 return ExerciseSnapshot(
                     exerciseName: exercise.exerciseName,
                     normalizedName: ExerciseNormalizer.normalize(exercise.exerciseName),

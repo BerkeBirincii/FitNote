@@ -26,6 +26,24 @@ final class TemplateAndValidationTests: XCTestCase {
         XCTAssertEqual(editor.draft.exercises.first?.weightText, "42,5")
     }
 
+    func testQuickAddLeavesNumericFieldsBlankForSeededDefaultTemplate() throws {
+        let container = try TestContainerFactory.makeContainer()
+        let context = container.mainContext
+        let templateService = TemplatePersistenceService(modelContext: context)
+        try templateService.seedTemplatesIfNeeded()
+
+        let viewModel = WorkoutCreationViewModel(modelContext: context, initialDate: Date())
+        viewModel.chooseMode(.quickAdd)
+        viewModel.prepareEditor(for: .push)
+
+        let editor = try XCTUnwrap(viewModel.editor)
+        let firstExercise = try XCTUnwrap(editor.draft.exercises.first)
+        XCTAssertEqual(firstExercise.exerciseName, DefaultExerciseProvider.exercises(for: .push).first)
+        XCTAssertEqual(firstExercise.weightText, "")
+        XCTAssertEqual(firstExercise.setsText, "")
+        XCTAssertEqual(firstExercise.repsText, "")
+    }
+
     func testResetTemplateRestoresDefaultExercises() throws {
         let container = try TestContainerFactory.makeContainer()
         let context = container.mainContext
@@ -41,6 +59,27 @@ final class TemplateAndValidationTests: XCTestCase {
         let drafts = try templateService.templateDrafts(for: .arms)
         XCTAssertEqual(drafts.first?.exerciseName, DefaultExerciseProvider.exercises(for: .arms).first)
         XCTAssertGreaterThan(drafts.count, 1)
+    }
+
+    func testTemplateEditorAddExerciseAppendsNewDraftWithDefaults() throws {
+        let container = try TestContainerFactory.makeContainer()
+        let context = container.mainContext
+        let templateService = TemplatePersistenceService(modelContext: context)
+        try templateService.seedTemplatesIfNeeded()
+
+        let viewModel = TemplateEditorViewModel(modelContext: context, workoutType: .push)
+        let initialCount = viewModel.drafts.count
+
+        viewModel.addExercise()
+
+        let newDraft = try XCTUnwrap(viewModel.drafts.last)
+        XCTAssertEqual(viewModel.drafts.count, initialCount + 1)
+        XCTAssertEqual(newDraft.exerciseName, "")
+        XCTAssertEqual(newDraft.weightText, "0")
+        XCTAssertEqual(newDraft.setsText, "3")
+        XCTAssertEqual(newDraft.repsText, "8")
+        XCTAssertEqual(newDraft.order, initialCount)
+        XCTAssertTrue(viewModel.hasUnsavedChanges)
     }
 
     func testDuplicateDayValidationBlocksDraft() throws {
@@ -326,7 +365,6 @@ final class TemplateAndValidationTests: XCTestCase {
         XCTAssertTrue(editor.shouldShowWeightError(at: 0))
         XCTAssertTrue(editor.shouldShowWeightError(at: 1))
         XCTAssertFalse(editor.shouldShowWeightError(at: 2))
-        XCTAssertEqual(editor.weightValidationRevision, 1)
     }
 
     func testWeightErrorClearsImmediatelyAfterEnteringValidValue() throws {
@@ -376,8 +414,6 @@ final class TemplateAndValidationTests: XCTestCase {
         XCTAssertFalse(editor.shouldShowSetsError(at: 1))
         XCTAssertTrue(editor.shouldShowRepsError(at: 1))
         XCTAssertFalse(editor.shouldShowRepsError(at: 2))
-        XCTAssertEqual(editor.setsValidationRevision, 1)
-        XCTAssertEqual(editor.repsValidationRevision, 1)
     }
 
     func testSetAndRepErrorsClearImmediatelyAfterEnteringValidValues() throws {

@@ -15,20 +15,23 @@ struct TemplatePersistenceService {
         try modelContext.save()
     }
 
-    func fetchTemplate(for type: WorkoutType) throws -> WorkoutTemplate? {
-        var descriptor = FetchDescriptor<WorkoutTemplate>(
-            predicate: #Predicate { $0.workoutType == type.rawValue }
-        )
-        descriptor.fetchLimit = 1
-        return try modelContext.fetch(descriptor).first
+    func quickAddDrafts(for type: WorkoutType) throws -> [ExerciseDraft] {
+        let template = try hydratedTemplate(for: type)
+        let usesSavedTemplateValues = template.updatedAt != template.createdAt
+
+        return template.orderedExercises.enumerated().map { index, exercise in
+            ExerciseDraft(
+                exerciseName: exercise.exerciseName,
+                weightText: usesSavedTemplateValues ? FormatHelpers.decimalString(exercise.defaultWeightKg) : "",
+                setsText: usesSavedTemplateValues ? "\(exercise.defaultSets)" : "",
+                repsText: usesSavedTemplateValues ? "\(exercise.defaultReps)" : "",
+                order: index
+            )
+        }
     }
 
     func templateDrafts(for type: WorkoutType) throws -> [TemplateExerciseDraft] {
-        let template = try ensureSingleTemplate(for: type)
-        if template.exercises.isEmpty {
-            replaceExercises(in: template, with: normalizedTemplateDrafts(for: type, drafts: []))
-            try modelContext.save()
-        }
+        let template = try hydratedTemplate(for: type)
 
         return template.orderedExercises.map {
             TemplateExerciseDraft(
@@ -40,6 +43,15 @@ struct TemplatePersistenceService {
                 order: $0.order
             )
         }
+    }
+
+    private func hydratedTemplate(for type: WorkoutType) throws -> WorkoutTemplate {
+        let template = try ensureSingleTemplate(for: type)
+        if template.exercises.isEmpty {
+            replaceExercises(in: template, with: normalizedTemplateDrafts(for: type, drafts: []))
+            try modelContext.save()
+        }
+        return template
     }
 
     func saveTemplate(type: WorkoutType, drafts: [TemplateExerciseDraft]) throws {

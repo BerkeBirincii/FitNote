@@ -38,30 +38,24 @@ struct ExerciseRowView: View {
                 validationText(error)
             }
 
-            VStack(alignment: .leading, spacing: 8) {
-                ExerciseWeightField(weight: weight, showError: showWeightError, shakeTrigger: weightShakeTrigger)
-            }
+            ExerciseWeightField(weight: weight, showError: showWeightError, shakeTrigger: weightShakeTrigger)
 
             HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 8) {
-                    ExerciseCountField(
-                        text: Binding(get: { setsText }, set: onSetsChanged),
-                        placeholder: "3",
-                        showError: showSetsError,
-                        errorText: Strings.Validation.setsZeroInline,
-                        shakeTrigger: setsShakeTrigger
-                    )
-                }
+                ExerciseCountField(
+                    text: Binding(get: { setsText }, set: onSetsChanged),
+                    placeholder: Strings.WorkoutCreation.setsPlaceholder,
+                    showError: showSetsError,
+                    errorText: Strings.Validation.setsZeroInline,
+                    shakeTrigger: setsShakeTrigger
+                )
 
-                VStack(alignment: .leading, spacing: 8) {
-                    ExerciseCountField(
-                        text: Binding(get: { repsText }, set: onRepsChanged),
-                        placeholder: "8",
-                        showError: showRepsError,
-                        errorText: Strings.Validation.repsZeroInline,
-                        shakeTrigger: repsShakeTrigger
-                    )
-                }
+                ExerciseCountField(
+                    text: Binding(get: { repsText }, set: onRepsChanged),
+                    placeholder: Strings.WorkoutCreation.repsPlaceholder,
+                    showError: showRepsError,
+                    errorText: Strings.Validation.repsZeroInline,
+                    shakeTrigger: repsShakeTrigger
+                )
             }
         }
         .padding(16)

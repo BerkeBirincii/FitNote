@@ -77,4 +77,13 @@ final class HomeViewModel {
             isCreationPresented = true
         }
     }
+
+    func handleDeletedWorkout(id: UUID) {
+        allWorkouts.removeAll { $0.id == id }
+        recentWorkouts.removeAll { $0.id == id }
+
+        if selectedWorkout?.id == id {
+            selectedWorkout = nil
+        }
+    }
 }
