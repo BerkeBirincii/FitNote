@@ -102,7 +102,7 @@ enum DateHelpers {
     static func previousReferenceDate(for period: AnalyticsPeriod, from referenceDate: Date) -> Date {
         switch period {
         case .weekly:
-            calendar.date(byAdding: .day, value: -7, to: referenceDate) ?? referenceDate
+            return calendar.date(byAdding: .day, value: -7, to: referenceDate) ?? referenceDate
         case .monthly:
             let anchor = monthStart(for: referenceDate)
             return calendar.date(byAdding: .month, value: -1, to: anchor) ?? anchor
@@ -112,7 +112,7 @@ enum DateHelpers {
     static func nextReferenceDate(for period: AnalyticsPeriod, from referenceDate: Date) -> Date {
         switch period {
         case .weekly:
-            calendar.date(byAdding: .day, value: 7, to: referenceDate) ?? referenceDate
+            return calendar.date(byAdding: .day, value: 7, to: referenceDate) ?? referenceDate
         case .monthly:
             let anchor = monthStart(for: referenceDate)
             return calendar.date(byAdding: .month, value: 1, to: anchor) ?? anchor
