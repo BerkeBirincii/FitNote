@@ -14,6 +14,27 @@ enum WorkoutType: String, Codable, CaseIterable, Identifiable {
 }
 
 extension WorkoutType {
+    var automationID: String {
+        switch self {
+        case .push:
+            "push"
+        case .pull:
+            "pull"
+        case .legs:
+            "legs"
+        case .chest:
+            "chest"
+        case .back:
+            "back"
+        case .shoulders:
+            "shoulders"
+        case .arms:
+            "arms"
+        case .abs:
+            "abs"
+        }
+    }
+
     var illustrationMuscles: [String] {
         switch self {
         case .push:

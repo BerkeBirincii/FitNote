@@ -37,6 +37,10 @@ struct WorkoutPreviewView: View {
                     .disabled(isSaving)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background {
+            Color.white.ignoresSafeArea()
+        }
         .navigationTitle(Strings.WorkoutCreation.previewTitle)
     }
 }

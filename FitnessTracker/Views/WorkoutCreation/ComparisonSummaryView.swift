@@ -30,6 +30,10 @@ struct ComparisonSummaryView: View {
                     .buttonStyle(.borderedProminent)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background {
+            Color.white.ignoresSafeArea()
+        }
         .navigationTitle(Strings.WorkoutCreation.progressTitle)
     }
 }

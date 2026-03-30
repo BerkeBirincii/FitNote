@@ -33,7 +33,7 @@ struct DayDetailPopupView: View {
                         Section(Strings.WorkoutCreation.detailExercisesTitle) {
                             ForEach(viewModel.workout.orderedExercises) { exercise in
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(exercise.exerciseName)
+                                    Text(ExerciseNormalizer.displayName(for: exercise.exerciseName))
                                         .font(.headline)
                                     Text(FormatHelpers.exerciseSummary(sets: exercise.sets, reps: exercise.reps, weightKg: exercise.weightKg))
                                         .foregroundStyle(.secondary)
@@ -46,6 +46,10 @@ struct DayDetailPopupView: View {
                                 viewModel.isDeleteConfirmationPresented = true
                             }
                         }
+                    }
+                    .scrollContentBackground(.hidden)
+                    .background {
+                        Color.white.ignoresSafeArea()
                     }
                 }
             }

@@ -10,10 +10,11 @@ enum ComparisonEngine {
 
             guard let previous else {
                 return ExerciseComparison(
-                    exerciseName: saved.exerciseName,
+                    exerciseName: ExerciseNormalizer.displayName(for: saved.exerciseName),
                     weightDelta: nil,
                     repsDelta: nil,
-                    isNew: true
+                    isNew: true,
+                    previousWeightKg: nil
                 )
             }
 
@@ -21,10 +22,11 @@ enum ComparisonEngine {
             let repsDelta = saved.reps - previous.reps
 
             return ExerciseComparison(
-                exerciseName: saved.exerciseName,
+                exerciseName: ExerciseNormalizer.displayName(for: saved.exerciseName),
                 weightDelta: weightDelta,
                 repsDelta: repsDelta,
-                isNew: false
+                isNew: false,
+                previousWeightKg: previous.weightKg
             )
         }
     }

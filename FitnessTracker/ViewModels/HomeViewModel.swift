@@ -2,6 +2,23 @@ import Foundation
 import Observation
 import SwiftData
 
+struct RecentWorkoutCard: Identifiable {
+    private static let maxVisibleComparisonCount = 3
+
+    let workout: Workout
+    let comparisons: [ExerciseComparison]
+
+    var id: UUID { workout.id }
+
+    var visibleComparisons: [ExerciseComparison] {
+        Array(comparisons.prefix(Self.maxVisibleComparisonCount))
+    }
+
+    var hiddenComparisonCount: Int {
+        max(0, comparisons.count - Self.maxVisibleComparisonCount)
+    }
+}
+
 @MainActor
 @Observable
 final class HomeViewModel {
@@ -11,10 +28,10 @@ final class HomeViewModel {
     var displayedMonth: Date
     var allWorkouts: [Workout] = []
     var recentWorkouts: [Workout] = []
+    var recentWorkoutCards: [RecentWorkoutCard] = []
     var selectedCreationDate: Date?
     var selectedWorkout: Workout?
     var isCreationPresented = false
-    var isTemplateManagerPresented = false
     var errorMessage: String?
 
     init(modelContext: ModelContext) {
@@ -32,6 +49,18 @@ final class HomeViewModel {
         DateHelpers.monthTitle(for: displayedMonth)
     }
 
+    var primaryWorkoutActionTitle: String {
+        todaysWorkout == nil ? Strings.WorkoutCreation.newWorkout : Strings.Home.openTodayWorkout
+    }
+
+    var primaryWorkoutActionSubtitle: String {
+        todaysWorkout == nil ? Strings.Home.newWorkoutSubtitle : Strings.Home.openTodayWorkoutSubtitle
+    }
+
+    var primaryWorkoutActionSymbol: String {
+        todaysWorkout == nil ? "plus.circle.fill" : "doc.text.fill"
+    }
+
     func bootstrap() async {
         do {
             try templateService.seedTemplatesIfNeeded()
@@ -44,6 +73,7 @@ final class HomeViewModel {
     func refresh() async throws {
         allWorkouts = try workoutStore.fetchAllWorkouts()
         recentWorkouts = try workoutStore.fetchRecentWorkouts(limit: 5)
+        recentWorkoutCards = buildRecentWorkoutCards()
     }
 
     func previousMonth() {
@@ -81,9 +111,43 @@ final class HomeViewModel {
     func handleDeletedWorkout(id: UUID) {
         allWorkouts.removeAll { $0.id == id }
         recentWorkouts.removeAll { $0.id == id }
+        recentWorkoutCards = buildRecentWorkoutCards()
 
         if selectedWorkout?.id == id {
             selectedWorkout = nil
+        }
+    }
+
+    private var todaysWorkout: Workout? {
+        let today = DateHelpers.startOfDay(Date())
+        return allWorkouts.first(where: { $0.date == today })
+    }
+
+    private func buildRecentWorkoutCards() -> [RecentWorkoutCard] {
+        let historicalSnapshots = allWorkouts.flatMap { exerciseSnapshots(for: $0) }
+
+        return recentWorkouts.map { workout in
+            let comparisons = ComparisonEngine.compare(
+                savedExercises: exerciseSnapshots(for: workout),
+                allHistoricalExercises: historicalSnapshots
+            )
+            .filter { !$0.isNew }
+
+            return RecentWorkoutCard(workout: workout, comparisons: comparisons)
+        }
+    }
+
+    private func exerciseSnapshots(for workout: Workout) -> [ExerciseSnapshot] {
+        workout.orderedExercises.map { exercise in
+            ExerciseSnapshot(
+                exerciseName: exercise.exerciseName,
+                normalizedName: ExerciseNormalizer.normalize(exercise.exerciseName),
+                weightKg: exercise.weightKg,
+                reps: exercise.reps,
+                sets: exercise.sets,
+                workoutDate: workout.date,
+                workoutID: workout.id
+            )
         }
     }
 }

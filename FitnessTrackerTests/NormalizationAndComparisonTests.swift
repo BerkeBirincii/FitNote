@@ -6,7 +6,21 @@ final class NormalizationAndComparisonTests: XCTestCase {
     func testExerciseNormalizerMapsAliases() {
         XCTAssertEqual(ExerciseNormalizer.normalize("  lat   pull down "), "Lat Pulldown")
         XCTAssertEqual(ExerciseNormalizer.normalize("bb curl"), "Barbell Curl")
+        XCTAssertEqual(ExerciseNormalizer.normalize("pullup"), "Pull-up")
+        XCTAssertEqual(ExerciseNormalizer.normalize("military press"), "Shoulder Press")
+        XCTAssertEqual(ExerciseNormalizer.normalize("bulgarian split squat"), "Split Squat")
+        XCTAssertEqual(ExerciseNormalizer.normalize("glute-ham raise"), "Glute-Ham Raise")
+        XCTAssertEqual(ExerciseNormalizer.normalize("situp"), "Sit-up")
         XCTAssertEqual(ExerciseNormalizer.normalize("custom move"), "Custom Move")
+        XCTAssertEqual(ExerciseNormalizer.normalize("gogus presi"), "Chest Press")
+        XCTAssertEqual(ExerciseNormalizer.normalize("lat cekis"), "Lat Pulldown")
+    }
+
+    func testExerciseDisplayNameReturnsBilingualValue() {
+        XCTAssertEqual(
+            ExerciseNormalizer.displayName(for: "bench press"),
+            "Bench Press / Duz Sehpa Presi"
+        )
     }
 
     func testComparisonUsesNearestPreviousRecord() throws {
@@ -89,19 +103,22 @@ final class NormalizationAndComparisonTests: XCTestCase {
         ]
 
         let comparisons = ComparisonEngine.compare(savedExercises: saved, allHistoricalExercises: history)
-        XCTAssertTrue(comparisons.contains(where: { $0.exerciseName == "Plank" && $0.isNew }))
+        XCTAssertTrue(comparisons.contains(where: {
+            ExerciseNormalizer.normalize($0.exerciseName) == "Plank" && $0.isNew
+        }))
         XCTAssertTrue(comparisons.contains(where: { $0.exerciseName == "Row" && $0.summaryText.contains(Strings.Comparison.samePerformance) }))
     }
 
     func testComparisonSummaryCombinesWeightAndRepDeltas() {
+        let benchDisplayName = ExerciseNormalizer.displayName(for: "Bench Press")
         let comparison = ExerciseComparison(
-            exerciseName: "Bench Press",
+            exerciseName: benchDisplayName,
             weightDelta: 2.5,
             repsDelta: 1,
             isNew: false
         )
 
-        XCTAssertEqual(comparison.summaryText, "Bench Press — +2,5 kg, +1 tekrar")
+        XCTAssertEqual(comparison.summaryText, "\(benchDisplayName) — +2,5 kg, +1 tekrar")
     }
 
     func testComparisonSummaryShowsOnlyChangedMetricWhenOtherIsZero() {
@@ -123,13 +140,86 @@ final class NormalizationAndComparisonTests: XCTestCase {
     }
 
     func testComparisonSummaryTreatsTinyWeightDeltaAsUnchanged() {
+        let deadliftDisplayName = ExerciseNormalizer.displayName(for: "Deadlift")
         let comparison = ExerciseComparison(
-            exerciseName: "Deadlift",
+            exerciseName: deadliftDisplayName,
             weightDelta: 0.00001,
             repsDelta: 0,
             isNew: false
         )
 
-        XCTAssertEqual(comparison.summaryText, "Deadlift — \(Strings.Comparison.samePerformance)")
+        XCTAssertEqual(comparison.summaryText, "\(deadliftDisplayName) — \(Strings.Comparison.samePerformance)")
+    }
+
+    @objc
+    func testWeightIncreaseStaysPositiveEvenWhenRepsDrop() {
+        XCTAssertEqual(
+            DeltaDirection.direction(weightDelta: 2.5, repsDelta: -2, previousWeightKg: 80),
+            .increase
+        )
+    }
+
+    @objc
+    func testWeightIncreaseAndRepIncreaseBecomeExtraPositive() {
+        XCTAssertEqual(
+            DeltaDirection.direction(weightDelta: 2.5, repsDelta: 1, previousWeightKg: 80),
+            .strongIncrease
+        )
+    }
+
+    @objc
+    func testUnchangedWeightAndLargeRepIncreaseBecomeExtraPositive() {
+        XCTAssertEqual(
+            DeltaDirection.direction(weightDelta: 0, repsDelta: 4, previousWeightKg: 70),
+            .strongIncrease
+        )
+    }
+
+    @objc
+    func testUnchangedWeightAndRepDropAreNegative() {
+        XCTAssertEqual(
+            DeltaDirection.direction(weightDelta: 0, repsDelta: -2, previousWeightKg: 70),
+            .decrease
+        )
+    }
+
+    @objc
+    func testWeightAndRepDropBecomeExtraNegative() {
+        XCTAssertEqual(
+            DeltaDirection.direction(weightDelta: -2.5, repsDelta: -1, previousWeightKg: 20),
+            .strongDecrease
+        )
+    }
+
+    @objc
+    func testLargeRepDropWithStableWeightBecomesExtraNegative() {
+        XCTAssertEqual(
+            DeltaDirection.direction(weightDelta: 0, repsDelta: -4, previousWeightKg: 20),
+            .strongDecrease
+        )
+    }
+
+    @objc
+    func testWeightDropGreaterThanTenPercentBecomesExtraNegative() {
+        XCTAssertEqual(
+            DeltaDirection.direction(weightDelta: -9, repsDelta: 1, previousWeightKg: 80),
+            .strongDecrease
+        )
+    }
+
+    @objc
+    func testStableWeightAndSetIncreaseBecomePositive() {
+        XCTAssertEqual(
+            DeltaDirection.direction(weightDelta: 0, repsDelta: 0, setsDelta: 1, previousWeightKg: 40),
+            .increase
+        )
+    }
+
+    @objc
+    func testStableWeightAndLargeSetDropBecomeExtraNegative() {
+        XCTAssertEqual(
+            DeltaDirection.direction(weightDelta: 0, repsDelta: 0, setsDelta: -2, previousWeightKg: 40),
+            .strongDecrease
+        )
     }
 }

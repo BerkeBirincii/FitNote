@@ -1,0 +1,44 @@
+{
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/App/AppContainer.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AppContainer.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AppContainer.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AppContainer.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AppContainer.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AppContainer.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/App/AppRootView.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AppRootView.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AppRootView.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AppRootView.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AppRootView.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AppRootView.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Models/AnalyticsModels.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AnalyticsModels.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AnalyticsModels.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AnalyticsModels.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AnalyticsModels.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AnalyticsModels.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/ViewModels/AnalyticsViewModel.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AnalyticsViewModel.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AnalyticsViewModel.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AnalyticsViewModel.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AnalyticsViewModel.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AnalyticsViewModel.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Views/Analytics/AnalyticsView.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AnalyticsView.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AnalyticsView.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AnalyticsView.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AnalyticsView.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AnalyticsView.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Views/Shared/AppTheme.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AppTheme.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AppTheme.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AppTheme.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AppTheme.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/AppTheme.swiftdeps"
+  }
+}

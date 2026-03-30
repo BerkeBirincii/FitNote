@@ -2,18 +2,110 @@ import Foundation
 
 enum DefaultExerciseProvider {
     private static let defaults: [WorkoutType: [String]] = [
-        .push: ["Bench Press", "Incline Dumbbell Press", "Shoulder Press", "Lateral Raise", "Tricep Pushdown"],
-        .pull: ["Lat Pulldown", "Barbell Row", "Seated Cable Row", "Face Pull", "Dumbbell Curl"],
-        .legs: ["Squat", "Leg Press", "Leg Extension", "Leg Curl", "Calf Raise"],
-        .chest: ["Bench Press", "Incline Bench Press", "Chest Fly", "Cable Crossover"],
-        .back: ["Lat Pulldown", "Barbell Row", "Seated Cable Row", "Deadlift"],
-        .shoulders: ["Shoulder Press", "Lateral Raise", "Rear Delt Fly", "Upright Row"],
-        .arms: ["Barbell Curl", "Hammer Curl", "Tricep Pushdown", "Overhead Tricep Extension"],
-        .abs: ["Crunch", "Leg Raise", "Cable Crunch", "Plank"]
+        .push: [
+            "Bench Press",
+            "Incline Dumbbell Press",
+            "Incline Bench Press",
+            "Chest Press",
+            "Chest Dip",
+            "Shoulder Press",
+            "Arnold Press",
+            "Lateral Raise",
+            "Front Raise",
+            "Close Grip Bench Press",
+            "Tricep Pushdown",
+            "Overhead Tricep Extension",
+            "Triceps Dip"
+        ],
+        .pull: [
+            "Lat Pulldown",
+            "Close Grip Pulldown",
+            "Pull-up",
+            "Chin-up",
+            "Barbell Row",
+            "Seated Cable Row",
+            "T-Bar Row",
+            "Inverted Row",
+            "Face Pull",
+            "Pullover",
+            "Dumbbell Curl",
+            "Hammer Curl",
+            "Preacher Curl"
+        ],
+        .legs: [
+            "Squat",
+            "Front Squat",
+            "Leg Press",
+            "Leg Extension",
+            "Leg Curl",
+            "Walking Lunge",
+            "Split Squat",
+            "Step-up",
+            "Hack Squat",
+            "Glute-Ham Raise",
+            "Romanian Deadlift",
+            "Calf Raise"
+        ],
+        .chest: [
+            "Bench Press",
+            "Incline Bench Press",
+            "Decline Bench Press",
+            "Chest Press",
+            "Chest Dip",
+            "Chest Fly",
+            "Incline Fly",
+            "Cable Crossover"
+        ],
+        .back: [
+            "Lat Pulldown",
+            "Close Grip Pulldown",
+            "Pull-up",
+            "Chin-up",
+            "Barbell Row",
+            "Seated Cable Row",
+            "T-Bar Row",
+            "Inverted Row",
+            "Pullover",
+            "Deadlift",
+            "Shrug"
+        ],
+        .shoulders: [
+            "Shoulder Press",
+            "Arnold Press",
+            "Lateral Raise",
+            "Front Raise",
+            "Rear Delt Fly",
+            "Rear Delt Row",
+            "Upright Row",
+            "Y Raise"
+        ],
+        .arms: [
+            "Barbell Curl",
+            "Hammer Curl",
+            "Preacher Curl",
+            "Concentration Curl",
+            "Incline Curl",
+            "Tricep Pushdown",
+            "Overhead Tricep Extension",
+            "Close Grip Bench Press",
+            "Skull Crusher",
+            "Triceps Dip"
+        ],
+        .abs: [
+            "Crunch",
+            "Kneeling Crunch",
+            "Cable Crunch",
+            "Hanging Leg Raise",
+            "Sit-up",
+            "Twisting Crunch",
+            "Side Crunch",
+            "Plank",
+            "Side Plank"
+        ]
     ]
 
     static var allExercises: [String] {
-        Array(Set(defaults.values.flatMap { $0 })).sorted()
+        ExerciseNormalizer.canonicalExerciseNames
     }
 
     static func exercises(for type: WorkoutType) -> [String] {

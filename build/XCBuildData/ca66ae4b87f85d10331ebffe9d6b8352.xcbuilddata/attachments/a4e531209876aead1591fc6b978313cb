@@ -1,0 +1,19 @@
+{
+  "" : {
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphoneos/FitnessTrackerUITests.build/Objects-normal/arm64/FitnessTrackerUITests-primary.dia",
+    "emit-module-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphoneos/FitnessTrackerUITests.build/Objects-normal/arm64/FitnessTrackerUITests-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphoneos/FitnessTrackerUITests.build/Objects-normal/arm64/FitnessTrackerUITests-primary-emit-module.dia",
+    "pch" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphoneos/FitnessTrackerUITests.build/Objects-normal/arm64/FitnessTrackerUITests-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphoneos/FitnessTrackerUITests.build/Objects-normal/arm64/FitnessTrackerUITests-primary.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTrackerUITests/FitnessTrackerUITests.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphoneos/FitnessTrackerUITests.build/Objects-normal/arm64/FitnessTrackerUITests.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphoneos/FitnessTrackerUITests.build/Objects-normal/arm64/FitnessTrackerUITests.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphoneos/FitnessTrackerUITests.build/Objects-normal/arm64/FitnessTrackerUITests.dia",
+    "index-unit-output-path" : "/FitnessTracker.build/Debug-iphoneos/FitnessTrackerUITests.build/Objects-normal/arm64/FitnessTrackerUITests.o",
+    "llvm-bc" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphoneos/FitnessTrackerUITests.build/Objects-normal/arm64/FitnessTrackerUITests.bc",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphoneos/FitnessTrackerUITests.build/Objects-normal/arm64/FitnessTrackerUITests.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphoneos/FitnessTrackerUITests.build/Objects-normal/arm64/FitnessTrackerUITests.swiftdeps",
+    "swiftmodule" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphoneos/FitnessTrackerUITests.build/Objects-normal/arm64/FitnessTrackerUITests~partial.swiftmodule"
+  }
+}

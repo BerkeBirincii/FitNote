@@ -14,70 +14,83 @@ struct AnalyticsView: View {
                 }
                 .pickerStyle(.segmented)
 
-                HStack {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(viewModel.currentPeriodTypeLabel)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                        Text(viewModel.currentPeriodTitle)
-                            .font(.headline)
-                        Text(viewModel.currentPeriodSubtitle)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    Spacer()
-
-                    HStack(spacing: 12) {
-                        Button(action: viewModel.goToPreviousPeriod) {
-                            Image(systemName: "chevron.left")
-                                .font(.callout.weight(.bold))
-                                .frame(width: 34, height: 34)
-                                .background(Color(uiColor: .systemBackground))
-                                .clipShape(Circle())
+                if viewModel.selectedPeriod.showsPeriodNavigation {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(viewModel.currentPeriodTypeLabel)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                            Text(viewModel.currentPeriodTitle)
+                                .font(.headline)
+                            Text(viewModel.currentPeriodSubtitle)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Show previous \(viewModel.currentPeriodTypeLabel.lowercased())")
 
-                        Button(action: viewModel.goToNextPeriod) {
-                            Image(systemName: "chevron.right")
-                                .font(.callout.weight(.bold))
-                                .frame(width: 34, height: 34)
-                                .background(Color(uiColor: .systemBackground))
-                                .clipShape(Circle())
+                        Spacer()
+
+                        HStack(spacing: 12) {
+                            Button(action: viewModel.goToPreviousPeriod) {
+                                Label("Önceki \(viewModel.currentPeriodTypeLabel.lowercased()) göster", systemImage: "chevron.left")
+                                    .labelStyle(.iconOnly)
+                                    .font(.callout.weight(.bold))
+                                    .frame(minWidth: 44, minHeight: 44)
+                                    .background(Color(uiColor: .systemBackground))
+                                    .clipShape(Circle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Önceki \(viewModel.currentPeriodTypeLabel.lowercased()) göster")
+
+                            Button(action: viewModel.goToNextPeriod) {
+                                Label("Sonraki \(viewModel.currentPeriodTypeLabel.lowercased()) göster", systemImage: "chevron.right")
+                                    .labelStyle(.iconOnly)
+                                    .font(.callout.weight(.bold))
+                                    .frame(minWidth: 44, minHeight: 44)
+                                    .background(Color(uiColor: .systemBackground))
+                                    .clipShape(Circle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Sonraki \(viewModel.currentPeriodTypeLabel.lowercased()) göster")
+                            .disabled(!viewModel.canNavigateForward)
+                            .opacity(viewModel.canNavigateForward ? 1 : 0.35)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Show next \(viewModel.currentPeriodTypeLabel.lowercased())")
-                        .disabled(!viewModel.canNavigateForward)
-                        .opacity(viewModel.canNavigateForward ? 1 : 0.35)
                     }
+                    .padding(14)
+                    .background(Color(uiColor: .secondarySystemBackground))
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
-                .padding(14)
-                .background(Color(uiColor: .secondarySystemBackground))
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
 
-                if viewModel.cards.isEmpty {
+                if !viewModel.hasVisibleCards {
                     if viewModel.hasAnyWorkoutData {
                         EmptyStateView(
                             icon: "calendar.badge.exclamationmark",
                             title: Strings.Analytics.periodEmptyTitle,
                             message: Strings.Analytics.periodEmptyMessage
                         )
+                        .accessibilityIdentifier("analytics.empty.period")
                     } else {
                         EmptyStateView(
                             icon: "chart.bar",
                             title: Strings.Analytics.emptyTitle,
                             message: Strings.Analytics.emptyMessage
                         )
+                        .accessibilityIdentifier("analytics.empty.global")
                     }
                 } else {
-                    ForEach(viewModel.cards) { card in
-                        WorkoutTypeCardView(card: card)
+                    if viewModel.isAllTimeSelected {
+                        ForEach(viewModel.allTimeCards) { card in
+                            AllTimeWorkoutTypeCardView(card: card)
+                        }
+                    } else {
+                        ForEach(viewModel.cards) { card in
+                            WorkoutTypeCardView(card: card)
+                        }
                     }
                 }
             }
             .padding(16)
         }
+        .accessibilityIdentifier("analytics.screen")
         .navigationTitle(Strings.Analytics.title)
         .task {
             await viewModel.reload()

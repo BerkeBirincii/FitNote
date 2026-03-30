@@ -1,0 +1,46 @@
+{
+  "name": "fitnesstracker-ui-proof",
+  "version": "0.1.0",
+  "description": "Capture before and after UI screenshots for FitnessTracker changes and surface them back in chat.",
+  "author": {
+    "name": "BerkeBirincii",
+    "email": "berke.birinci@northtech.ai",
+    "url": "https://github.com/BerkeBirincii"
+  },
+  "homepage": "https://github.com/BerkeBirincii/FitNote",
+  "repository": "https://github.com/BerkeBirincii/FitNote",
+  "license": "UNLICENSED",
+  "keywords": [
+    "swiftui",
+    "ui-testing",
+    "screenshots",
+    "before-after",
+    "ios"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks.json",
+  "interface": {
+    "displayName": "UI Proof",
+    "shortDescription": "Take before and after FitnessTracker UI screenshots for chat-ready change proof",
+    "longDescription": "UI Proof captures the relevant FitnessTracker screen before you change it, reminds you to grab the after state once edits land, and saves chat-ready absolute image paths under .codex-artifacts/ui-proof.",
+    "developerName": "BerkeBirincii",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/BerkeBirincii/FitNote",
+    "privacyPolicyURL": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+    "termsOfServiceURL": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+    "defaultPrompt": [
+      "Capture before and after screenshots for the home screen",
+      "Take UI proof for the workout editor before I redesign it",
+      "Show the analytics screen before and after this change"
+    ],
+    "brandColor": "#1F7A8C",
+    "composerIcon": "./assets/ui-proof-small.svg",
+    "logo": "./assets/ui-proof-logo.png",
+    "screenshots": []
+  }
+}

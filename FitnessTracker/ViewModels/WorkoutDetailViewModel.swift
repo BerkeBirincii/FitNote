@@ -35,7 +35,7 @@ final class WorkoutDetailViewModel {
             exercises: workout.orderedExercises.enumerated().map { index, exercise in
                 ExerciseDraft(
                     id: exercise.id,
-                    exerciseName: exercise.exerciseName,
+                    exerciseName: ExerciseNormalizer.displayName(for: exercise.exerciseName),
                     weightText: FormatHelpers.decimalString(exercise.weightKg),
                     setsText: "\(exercise.sets)",
                     repsText: "\(exercise.reps)",

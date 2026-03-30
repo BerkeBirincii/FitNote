@@ -1,0 +1,44 @@
+{
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Models/DraftModels.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/DraftModels.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/DraftModels.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/DraftModels.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/DraftModels.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/DraftModels.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Models/ExerciseEntry.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseEntry.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseEntry.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseEntry.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseEntry.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseEntry.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Services/DefaultExerciseProvider.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/DefaultExerciseProvider.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/DefaultExerciseProvider.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/DefaultExerciseProvider.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/DefaultExerciseProvider.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/DefaultExerciseProvider.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Views/Shared/EmptyStateView.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/EmptyStateView.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/EmptyStateView.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/EmptyStateView.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/EmptyStateView.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/EmptyStateView.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Views/WorkoutCreation/DeltaArrowIcon.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/DeltaArrowIcon.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/DeltaArrowIcon.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/DeltaArrowIcon.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/DeltaArrowIcon.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/DeltaArrowIcon.swiftdeps"
+  },
+  "/Users/birinciberke/Desktop/Projects/HealthApp/FitnessTracker/Views/WorkoutCreation/ExerciseDeltaRow.swift" : {
+    "const-values" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseDeltaRow.swiftconstvalues",
+    "dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseDeltaRow.d",
+    "diagnostics" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseDeltaRow.dia",
+    "object" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseDeltaRow.o",
+    "swift-dependencies" : "/Users/birinciberke/Desktop/Projects/HealthApp/build/FitnessTracker.build/Debug-iphonesimulator/FitnessTracker.build/Objects-normal/x86_64/ExerciseDeltaRow.swiftdeps"
+  }
+}

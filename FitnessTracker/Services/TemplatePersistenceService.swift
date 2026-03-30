@@ -21,7 +21,7 @@ struct TemplatePersistenceService {
 
         return template.orderedExercises.enumerated().map { index, exercise in
             ExerciseDraft(
-                exerciseName: exercise.exerciseName,
+                exerciseName: ExerciseNormalizer.displayName(for: exercise.exerciseName),
                 weightText: usesSavedTemplateValues ? FormatHelpers.decimalString(exercise.defaultWeightKg) : "",
                 setsText: usesSavedTemplateValues ? "\(exercise.defaultSets)" : "",
                 repsText: usesSavedTemplateValues ? "\(exercise.defaultReps)" : "",
@@ -36,7 +36,7 @@ struct TemplatePersistenceService {
         return template.orderedExercises.map {
             TemplateExerciseDraft(
                 id: $0.id,
-                exerciseName: $0.exerciseName,
+                exerciseName: ExerciseNormalizer.displayName(for: $0.exerciseName),
                 weightText: FormatHelpers.decimalString($0.defaultWeightKg),
                 setsText: "\($0.defaultSets)",
                 repsText: "\($0.defaultReps)",

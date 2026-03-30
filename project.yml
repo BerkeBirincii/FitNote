@@ -28,6 +28,7 @@ targets:
       gatherCoverageData: true
       testTargets:
         - FitnessTrackerTests
+        - FitnessTrackerUITests
   FitnessTrackerTests:
     type: bundle.unit-test
     platform: iOS
@@ -38,5 +39,17 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.birinciberke.FitnessTrackerTests
+    dependencies:
+      - target: FitnessTracker
+  FitnessTrackerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: FitnessTrackerUITests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.birinciberke.FitnessTrackerUITests
     dependencies:
       - target: FitnessTracker

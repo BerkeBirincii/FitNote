@@ -30,6 +30,10 @@ struct TemplateManagerView: View {
                     Text(Strings.Templates.quickAddUsesAllTemplates)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background {
+                Color.white.ignoresSafeArea()
+            }
             .navigationTitle(Strings.Templates.title)
         }
     }

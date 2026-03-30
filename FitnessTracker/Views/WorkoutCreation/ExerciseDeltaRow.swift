@@ -4,7 +4,11 @@ struct ExerciseDeltaRow: View {
     let delta: ExerciseDelta
 
     private var direction: DeltaDirection {
-        DeltaDirection.direction(weightDelta: delta.weightDelta, repsDelta: delta.repsDelta)
+        DeltaDirection.direction(
+            weightDelta: delta.weightDelta,
+            repsDelta: delta.repsDelta,
+            previousWeightKg: delta.previousWeightKg
+        )
     }
 
     var body: some View {

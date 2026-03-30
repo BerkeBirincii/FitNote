@@ -20,6 +20,7 @@ struct EmptyStateView: View {
             Image(systemName: icon)
                 .font(.system(size: 36, weight: .semibold))
                 .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
 
             Text(title)
                 .font(.title3.weight(.bold))

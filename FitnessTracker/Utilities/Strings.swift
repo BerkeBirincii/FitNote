@@ -33,12 +33,18 @@ enum Strings {
         static let title = "Ana Sayfa"
         static let recentWorkouts = "Son Antrenmanlar"
         static let noWorkoutsTitle = "Henüz antrenman yok"
-        static let noWorkoutsMessage = "Alt bardaki + ikonuna dokunarak ilk antrenmanını kaydet."
-        static let startTodayWorkout = "Bugünkü antrenmanı başlat"
-        static let openTemplates = "Şablonları Düzenle"
+        static let noWorkoutsMessage = "Alttaki yeni antrenman düğmesiyle ilk kaydını oluştur."
+        static let startTodayWorkout = "Yeni antrenman başlat"
+        static let openTodayWorkout = "Bugünkü kaydı aç"
+        static let openTodayWorkoutSubtitle = "Aynı gün için ikinci kayıt yerine mevcut antrenmanı görüntüle."
+        static let newWorkoutSubtitle = "Bugün için yeni bir antrenman akışı başlat."
 
         static func exerciseCount(_ count: Int) -> String {
             "\(count) hareket"
+        }
+
+        static func moreChangesCount(_ count: Int) -> String {
+            "+\(count) fark daha"
         }
     }
 
@@ -75,6 +81,11 @@ enum Strings {
         static let firstSessionMessage = "İlk karşılaştırma burada görünecek."
         static let saveTemplate = "Şablonu Kaydet"
         static let noExercisesPreview = "Henüz hareket yok."
+        static let discardDraftTitle = "Bu taslak kapatılsın mı?"
+        static let discardDraftMessage = "Kaydedilmeyen ilerleme kaybolabilir. Taslağı saklayıp daha sonra aynı tarih için devam edebilirsin."
+        static let saveDraftAndClose = "Taslağı Sakla ve Kapat"
+        static let discardDraft = "Taslağı Sil"
+        static let restoredDraftNotice = "Kaydedilmeyen taslak geri yüklendi."
     }
 
     enum Validation {
@@ -94,10 +105,13 @@ enum Strings {
 
     enum Analytics {
         static let title = "Analizler"
+        static let allTime = "Tüm"
         static let weekly = "Haftalık"
         static let monthly = "Aylık"
+        static let allTimeRangeTitle = "Tüm zamanlar"
         static let weeklyRangeTitle = "Haftalık dönem"
         static let monthlyRangeTitle = "Aylık dönem"
+        static let allTimeSubtitle = "İlk ve son kayıt farkı"
         static let weeklySubtitle = "Pazartesi - Pazar"
         static let monthlySubtitle = "Aylık özet"
         static let emptyTitle = "Gösterilecek veri yok"
@@ -109,6 +123,18 @@ enum Strings {
         static let maxWeight = "Maksimum"
         static let sessionCount = "Oturum"
         static let change = "Değişim"
+        static let difference = "Fark"
+        static let firstRecord = "İlk kayıt"
+        static let lastRecord = "Son kayıt"
+        static let firstEntryReference = "İlk kayda göre"
+        static let singleSessionOnly = "Tek kayıt"
+        static let steadyWithinPeriod = "Dönem içinde sabit"
+        static let allTimeSteady = "İlk ve son kayıt aynı"
+        static let extraPositive = "Ekstra olumlu"
+        static let positive = "Olumlu"
+        static let neutral = "Nötr"
+        static let negative = "Olumsuz"
+        static let extraNegative = "Ekstra olumsuz"
     }
 
     enum Templates {

@@ -14,22 +14,53 @@ final class WorkoutCreationViewModel {
     var editor: WorkoutEditorState?
     var comparisons: [ExerciseComparison] = []
     var errorMessage: String?
+    private(set) var didRestoreDraft = false
+    private(set) var didSaveWorkout = false
 
-    init(modelContext: ModelContext, initialDate: Date) {
+    init(
+        modelContext: ModelContext,
+        initialDate: Date,
+        restoredSnapshot: WorkoutCreationRecoverySnapshot? = nil
+    ) {
         self.modelContext = modelContext
         self.workoutStore = WorkoutStore(modelContext: modelContext)
         self.templateService = TemplatePersistenceService(modelContext: modelContext)
         self.initialDate = DateHelpers.startOfDay(initialDate)
+
+        if let restoredSnapshot, restoredSnapshot.matches(initialDate: self.initialDate) {
+            restore(from: restoredSnapshot)
+        }
     }
 
     let initialDate: Date
 
+    var recoverySnapshot: WorkoutCreationRecoverySnapshot? {
+        guard !didSaveWorkout, let selectedMode else { return nil }
+
+        return WorkoutCreationRecoverySnapshot(
+            initialDate: initialDate,
+            selectedMode: selectedMode,
+            selectedType: selectedType,
+            draft: editor?.draft
+        )
+    }
+
+    var hasRecoverableProgress: Bool {
+        recoverySnapshot != nil
+    }
+
     func chooseMode(_ mode: WorkoutMode) {
         selectedMode = mode
+        selectedType = nil
+        editor = nil
+        comparisons = []
+        errorMessage = nil
+        didSaveWorkout = false
     }
 
     func prepareEditor(for type: WorkoutType) {
         selectedType = type
+        didSaveWorkout = false
         let exercises: [ExerciseDraft]
         do {
             switch selectedMode {
@@ -53,12 +84,12 @@ final class WorkoutCreationViewModel {
 
     func saveWorkout() -> Bool {
         guard let editor else {
-            errorMessage = "Unable to save workout because the editor is unavailable."
+            errorMessage = "Düzenleyici açılamadığı için antrenman kaydedilemedi."
             return false
         }
 
         guard let normalizedDraft = editor.normalizedDraft() else {
-            errorMessage = editor.supportingDataErrorMessage ?? "Please fix the highlighted workout details before saving."
+            errorMessage = editor.supportingDataErrorMessage ?? "Kaydetmeden önce vurgulanan antrenman alanlarını düzelt."
             return false
         }
 
@@ -78,10 +109,20 @@ final class WorkoutCreationViewModel {
             }
             comparisons = ComparisonEngine.compare(savedExercises: savedSnapshots, allHistoricalExercises: historical)
             errorMessage = nil
+            didSaveWorkout = true
             return true
         } catch {
             errorMessage = error.localizedDescription
             return false
         }
+    }
+
+    private func restore(from snapshot: WorkoutCreationRecoverySnapshot) {
+        selectedMode = snapshot.selectedMode
+        selectedType = snapshot.selectedType
+        didRestoreDraft = true
+
+        guard let draft = snapshot.draft else { return }
+        editor = WorkoutEditorState(modelContext: modelContext, draft: draft, excludedWorkoutID: nil)
     }
 }

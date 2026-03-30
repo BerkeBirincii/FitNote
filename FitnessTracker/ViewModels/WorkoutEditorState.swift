@@ -35,7 +35,7 @@ final class WorkoutEditorState {
         do {
             try refreshSupportingData()
         } catch {
-            suggestionPool = Array(Set(ExerciseNormalizer.canonicalExercises)).sorted()
+            suggestionPool = ExerciseNormalizer.canonicalExercises
         }
     }
 
@@ -74,8 +74,8 @@ final class WorkoutEditorState {
         do {
             let names = Set(
                 ExerciseNormalizer.canonicalExercises +
-                (try workoutStore.allStoredExerciseNames()) +
-                (try templateService.allTemplateExerciseNames())
+                (try workoutStore.allStoredExerciseNames()).map(ExerciseNormalizer.displayName(for:)) +
+                (try templateService.allTemplateExerciseNames()).map(ExerciseNormalizer.displayName(for:))
             )
             suggestionPool = Array(names).sorted()
             supportingDataErrorMessage = nil
@@ -111,7 +111,7 @@ final class WorkoutEditorState {
 
     func commitExerciseName(at index: Int) {
         guard draft.exercises.indices.contains(index) else { return }
-        draft.exercises[index].exerciseName = ExerciseNormalizer.normalize(draft.exercises[index].exerciseName)
+        draft.exercises[index].exerciseName = ExerciseNormalizer.displayName(for: draft.exercises[index].exerciseName)
     }
 
     func updateWeight(at index: Int, value: String) {
@@ -237,20 +237,7 @@ final class WorkoutEditorState {
     }
 
     func suggestions(for query: String) -> [String] {
-        let normalizedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard normalizedQuery.count >= 2 else { return [] }
-
-        let prefix = suggestionPool.filter { $0.lowercased().hasPrefix(normalizedQuery) }.sorted()
-        let contains = suggestionPool.filter {
-            !$0.lowercased().hasPrefix(normalizedQuery) && $0.lowercased().contains(normalizedQuery)
-        }.sorted()
-        let fuzzy = suggestionPool.filter {
-            !$0.lowercased().hasPrefix(normalizedQuery) &&
-            !$0.lowercased().contains(normalizedQuery) &&
-            isFuzzyMatch(query: normalizedQuery, candidate: $0.lowercased())
-        }.sorted()
-
-        return Array((prefix + contains + fuzzy).uniqued().prefix(5))
+        ExerciseNormalizer.suggestions(from: suggestionPool, query: query)
     }
 
     func normalizedDraft() -> WorkoutDraft? {
@@ -275,11 +262,11 @@ final class WorkoutEditorState {
 
     func previewRows() -> [(id: UUID, text: String)] {
         draft.exercises.enumerated().map { index, exercise in
-            let name = ExerciseNormalizer.normalize(exercise.exerciseName)
+            let displayName = ExerciseNormalizer.displayName(for: exercise.exerciseName)
             let weight = FormatHelpers.parseWeight(exercise.weightText) ?? 0
             let sets = FormatHelpers.parsePositiveInt(exercise.setsText) ?? 1
             let reps = FormatHelpers.parsePositiveInt(exercise.repsText) ?? 1
-            return (exercise.id, "\(index + 1). \(name) — \(FormatHelpers.exerciseSummary(sets: sets, reps: reps, weightKg: weight))")
+            return (exercise.id, "\(index + 1). \(displayName) — \(FormatHelpers.exerciseSummary(sets: sets, reps: reps, weightKg: weight))")
         }
     }
 
@@ -288,18 +275,6 @@ final class WorkoutEditorState {
             draft.exercises[index].order = index
         }
         cleanupBlurredFields()
-    }
-
-    private func isFuzzyMatch(query: String, candidate: String) -> Bool {
-        var candidateIndex = candidate.startIndex
-        for character in query {
-            if let found = candidate[candidateIndex...].firstIndex(of: character) {
-                candidateIndex = candidate.index(after: found)
-            } else {
-                return false
-            }
-        }
-        return true
     }
 
     private func rawValidation(for exercise: ExerciseDraft) -> ExerciseFieldValidation {

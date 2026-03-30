@@ -1,0 +1,4 @@
+Target dependency graph (2 targets)
+Target 'FitnessTrackerUITests' in project 'FitnessTracker'
+➜ Explicit dependency on target 'FitnessTracker' in project 'FitnessTracker'
+Target 'FitnessTracker' in project 'FitnessTracker' (no dependencies)

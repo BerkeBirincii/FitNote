@@ -92,6 +92,8 @@ enum DateHelpers {
 
     static func range(for period: AnalyticsPeriod, referenceDate: Date) -> DateRange {
         switch period {
+        case .allTime:
+            DateRange(start: .distantPast, end: startOfDay(Date()))
         case .weekly:
             weekRange(containing: referenceDate)
         case .monthly:
@@ -101,6 +103,8 @@ enum DateHelpers {
 
     static func previousReferenceDate(for period: AnalyticsPeriod, from referenceDate: Date) -> Date {
         switch period {
+        case .allTime:
+            return referenceDate
         case .weekly:
             return calendar.date(byAdding: .day, value: -7, to: referenceDate) ?? referenceDate
         case .monthly:
@@ -111,6 +115,8 @@ enum DateHelpers {
 
     static func nextReferenceDate(for period: AnalyticsPeriod, from referenceDate: Date) -> Date {
         switch period {
+        case .allTime:
+            return referenceDate
         case .weekly:
             return calendar.date(byAdding: .day, value: 7, to: referenceDate) ?? referenceDate
         case .monthly:
@@ -120,6 +126,10 @@ enum DateHelpers {
     }
 
     static func canNavigateForward(period: AnalyticsPeriod, from referenceDate: Date) -> Bool {
+        if period == .allTime {
+            return false
+        }
+
         let next = nextReferenceDate(for: period, from: referenceDate)
         let nextRange = range(for: period, referenceDate: next)
         return nextRange.start <= startOfDay(Date())

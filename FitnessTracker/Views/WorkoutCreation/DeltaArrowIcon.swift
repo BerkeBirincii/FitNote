@@ -18,34 +18,46 @@ struct DeltaArrowIcon: View {
 
     private var backgroundColor: Color {
         switch direction {
+        case .strongIncrease:
+            return Color(hex: "#D1F2E7")
         case .increase:
             return Color(hex: "#E1F5EE")
-        case .decrease:
-            return Color(hex: "#FCEBEB")
         case .neutral:
             return Color(uiColor: .secondarySystemFill)
+        case .decrease:
+            return Color(hex: "#FCEBEB")
+        case .strongDecrease:
+            return Color(hex: "#F8DEDE")
         }
     }
 
     private var symbolColor: Color {
         switch direction {
+        case .strongIncrease:
+            return Color(hex: "#0B8F68")
         case .increase:
             return Color(hex: "#1D9E75")
-        case .decrease:
-            return Color(hex: "#E24B4A")
         case .neutral:
             return .secondary
+        case .decrease:
+            return Color(hex: "#E24B4A")
+        case .strongDecrease:
+            return Color(hex: "#C93A39")
         }
     }
 
     private var symbolName: String {
         switch direction {
+        case .strongIncrease:
+            return "chevron.up.2"
         case .increase:
             return "chevron.up"
-        case .decrease:
-            return "chevron.down"
         case .neutral:
             return "minus"
+        case .decrease:
+            return "chevron.down"
+        case .strongDecrease:
+            return "chevron.down.2"
         }
     }
 }

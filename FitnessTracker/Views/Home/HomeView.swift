@@ -28,23 +28,11 @@ struct HomeView: View {
                             action: viewModel.tapFAB
                         )
                     } else {
-                        ForEach(viewModel.recentWorkouts) { workout in
+                        ForEach(viewModel.recentWorkoutCards) { card in
                             Button {
-                                viewModel.selectedWorkout = workout
+                                viewModel.selectedWorkout = card.workout
                             } label: {
-                                VStack(alignment: .leading, spacing: 8) {
-                                    HStack {
-                                        Text(DateHelpers.shortDate(workout.date))
-                                            .font(.headline)
-                                        Spacer()
-                                        TagBadgeView(text: workout.type?.rawValue ?? workout.workoutType, group: workout.type)
-                                    }
-                                    Text(Strings.Home.exerciseCount(workout.orderedExercises.count))
-                                        .foregroundStyle(.secondary)
-                                }
-                                .padding(16)
-                                .background(Color(uiColor: .secondarySystemBackground))
-                                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                recentWorkoutCard(card)
                             }
                             .buttonStyle(.plain)
                         }
@@ -53,18 +41,8 @@ struct HomeView: View {
             }
             .padding(16)
         }
+        .accessibilityIdentifier("home.screen")
         .navigationTitle(Strings.Home.title)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(Strings.Home.openTemplates) {
-                    viewModel.isTemplateManagerPresented = true
-                }
-            }
-        }
-        .sheet(isPresented: $viewModel.isTemplateManagerPresented) {
-            TemplateManagerView()
-                .presentationDetents([.large])
-        }
         .alert(
             Strings.General.errorTitle,
             isPresented: Binding(
@@ -79,6 +57,71 @@ struct HomeView: View {
             message: {
                 Text(viewModel.errorMessage ?? "")
             }
+        )
+    }
+
+    private func recentWorkoutCard(_ card: RecentWorkoutCard) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text(DateHelpers.shortDate(card.workout.date))
+                    .font(.headline)
+
+                Spacer()
+
+                TagBadgeView(
+                    text: card.workout.type?.rawValue ?? card.workout.workoutType,
+                    group: card.workout.type
+                )
+            }
+
+            Text(Strings.Home.exerciseCount(card.workout.orderedExercises.count))
+                .foregroundStyle(.secondary)
+
+            if !card.visibleComparisons.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(card.visibleComparisons) { comparison in
+                        comparisonRow(comparison)
+                    }
+
+                    if card.hiddenComparisonCount > 0 {
+                        Text(Strings.Home.moreChangesCount(card.hiddenComparisonCount))
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(uiColor: .secondarySystemBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private func comparisonRow(_ comparison: ExerciseComparison) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            DeltaArrowIcon(direction: comparisonDirection(for: comparison))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(comparison.exerciseName)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+
+                Text(comparison.compactChangeText)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(comparison.exerciseName), \(comparison.compactChangeText)")
+    }
+
+    private func comparisonDirection(for comparison: ExerciseComparison) -> DeltaDirection {
+        DeltaDirection.direction(
+            weightDelta: comparison.displayWeightDelta,
+            repsDelta: comparison.displayRepsDelta,
+            previousWeightKg: comparison.previousWeightKg
         )
     }
 }

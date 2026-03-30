@@ -19,6 +19,15 @@ enum WorkoutMode: String, CaseIterable, Identifiable {
         case .manualAdd: Strings.WorkoutCreation.manualAddSubtitle
         }
     }
+
+    var automationID: String {
+        switch self {
+        case .quickAdd:
+            "quickAdd"
+        case .manualAdd:
+            "manualAdd"
+        }
+    }
 }
 
 struct ExerciseDraft: Identifiable, Hashable {
@@ -71,10 +80,21 @@ struct TemplateExerciseDraft: Identifiable, Hashable {
     }
 }
 
-struct WorkoutDraft {
+struct WorkoutDraft: Equatable {
     var date: Date
     var workoutType: WorkoutType
     var exercises: [ExerciseDraft]
+}
+
+struct WorkoutCreationRecoverySnapshot: Equatable {
+    let initialDate: Date
+    let selectedMode: WorkoutMode
+    let selectedType: WorkoutType?
+    let draft: WorkoutDraft?
+
+    func matches(initialDate: Date) -> Bool {
+        DateHelpers.startOfDay(self.initialDate) == DateHelpers.startOfDay(initialDate)
+    }
 }
 
 enum ExerciseNumericField: Hashable {

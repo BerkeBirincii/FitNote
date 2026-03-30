@@ -69,4 +69,24 @@ final class AutocompleteTests: XCTestCase {
         let suggestions = editor.suggestions(for: "be")
         XCTAssertEqual(suggestions, ["Bench Press", "Bench Press Alt"])
     }
+
+    func testSuggestionsMatchTurkishAliasesAgainstBilingualOptions() throws {
+        let container = try TestContainerFactory.makeContainer()
+        let context = container.mainContext
+        let editor = WorkoutEditorState(
+            modelContext: context,
+            draft: WorkoutDraft(
+                date: Date(),
+                workoutType: .push,
+                exercises: [ExerciseDraft(exerciseName: "Bench Press", weightText: "20", setsText: "3", repsText: "8", order: 0)]
+            )
+        )
+
+        let chestPress = ExerciseNormalizer.displayName(for: "Chest Press")
+        let latPulldown = ExerciseNormalizer.displayName(for: "Lat Pulldown")
+        editor.suggestionPool = [chestPress, latPulldown]
+
+        XCTAssertEqual(editor.suggestions(for: "gogus"), [chestPress])
+        XCTAssertEqual(editor.suggestions(for: "cekis"), [latPulldown])
+    }
 }

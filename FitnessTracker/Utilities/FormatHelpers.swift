@@ -42,6 +42,11 @@ enum FormatHelpers {
         return "\(prefix)\(value) tekrar"
     }
 
+    static func signedSetsText(_ value: Int) -> String {
+        let prefix = value > 0 ? "+" : ""
+        return "\(prefix)\(value) set"
+    }
+
     static func setRepPattern(sets: Int, reps: Int) -> String {
         "\(sets) x \(reps)"
     }

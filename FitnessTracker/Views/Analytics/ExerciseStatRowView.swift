@@ -38,7 +38,7 @@ struct ExerciseStatRowView: View {
     }
 
     private var deltaLabelText: String {
-        "\(Strings.Analytics.change): \(stat.previousPeriodText)"
+        stat.changeChipText
     }
 
     private var deltaColor: Color {
@@ -66,6 +66,86 @@ struct ExerciseStatRowView: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.primary)
                 .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct AllTimeExerciseStatRowView: View {
+    let stat: AllTimeExerciseAnalyticsStat
+
+    private var direction: DeltaDirection {
+        DeltaDirection.direction(
+            weightDelta: stat.weightDelta,
+            repsDelta: stat.repsDelta,
+            setsDelta: stat.setsDelta,
+            previousWeightKg: stat.firstWeightKg
+        )
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(stat.exerciseName)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(2)
+
+                    HStack(spacing: 8) {
+                        Text(direction.analyticsStatusText)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(direction.analyticsTintColor)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(direction.analyticsTintColor.opacity(direction == .neutral ? 0.10 : 0.14))
+                            .clipShape(Capsule())
+
+                        Text(Strings.General.sessionCount(stat.sessionCount))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                Spacer(minLength: 12)
+
+                DeltaArrowIcon(direction: direction)
+            }
+
+            HStack(spacing: 12) {
+                detailColumn(title: Strings.Analytics.firstRecord, value: stat.firstRecordSummary)
+                detailColumn(title: Strings.Analytics.lastRecord, value: stat.lastRecordSummary)
+            }
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(Strings.Analytics.difference)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                Text(stat.changeSummaryText)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(direction == .neutral ? Color.primary : direction.analyticsTintColor)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(direction.analyticsCardBackgroundColor)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(direction.analyticsCardBorderColor, lineWidth: 0.8)
+        )
+    }
+
+    @ViewBuilder
+    private func detailColumn(title: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            Text(value)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

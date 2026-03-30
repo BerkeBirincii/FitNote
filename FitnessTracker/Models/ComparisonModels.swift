@@ -14,17 +14,61 @@ struct ExerciseComparison: Identifiable, Hashable {
     var id: String {
         let weightComponent = weightDelta.map { String($0.bitPattern) } ?? "nil"
         let repsComponent = repsDelta.map(String.init) ?? "nil"
-        return "\(exerciseName)|\(weightComponent)|\(repsComponent)|\(isNew)"
+        let previousWeightComponent = previousWeightKg.map { String($0.bitPattern) } ?? "nil"
+        return "\(exerciseName)|\(weightComponent)|\(repsComponent)|\(previousWeightComponent)|\(isNew)"
     }
     let exerciseName: String
     let weightDelta: Double?
     let repsDelta: Int?
     let isNew: Bool
+    let previousWeightKg: Double?
+
+    init(
+        exerciseName: String,
+        weightDelta: Double?,
+        repsDelta: Int?,
+        isNew: Bool,
+        previousWeightKg: Double? = nil
+    ) {
+        self.exerciseName = exerciseName
+        self.weightDelta = weightDelta
+        self.repsDelta = repsDelta
+        self.isNew = isNew
+        self.previousWeightKg = previousWeightKg
+    }
+
+    init(
+        exerciseName: String,
+        weightDelta: Double?,
+        repsDelta: Int?,
+        isNew: Bool
+    ) {
+        self.init(
+            exerciseName: exerciseName,
+            weightDelta: weightDelta,
+            repsDelta: repsDelta,
+            isNew: isNew,
+            previousWeightKg: nil
+        )
+    }
+
+    var displayWeightDelta: Double? {
+        weightDelta.flatMap { abs($0) > 0.0001 ? $0 : nil }
+    }
+
+    var displayRepsDelta: Int? {
+        repsDelta.flatMap { $0 != 0 ? $0 : nil }
+    }
+
+    var compactChangeText: String {
+        changeText(separator: " · ")
+    }
 
     static func == (lhs: ExerciseComparison, rhs: ExerciseComparison) -> Bool {
         lhs.exerciseName == rhs.exerciseName &&
         lhs.weightDelta?.bitPattern == rhs.weightDelta?.bitPattern &&
         lhs.repsDelta == rhs.repsDelta &&
+        lhs.previousWeightKg?.bitPattern == rhs.previousWeightKg?.bitPattern &&
         lhs.isNew == rhs.isNew
     }
 
@@ -32,6 +76,7 @@ struct ExerciseComparison: Identifiable, Hashable {
         hasher.combine(exerciseName)
         hasher.combine(weightDelta?.bitPattern)
         hasher.combine(repsDelta)
+        hasher.combine(previousWeightKg?.bitPattern)
         hasher.combine(isNew)
     }
 
@@ -40,14 +85,18 @@ struct ExerciseComparison: Identifiable, Hashable {
             return "\(exerciseName) — \(Strings.Comparison.firstEntry)"
         }
 
-        let weightText = weightDelta.flatMap { abs($0) > 0.0001 ? FormatHelpers.signedKilogramText($0) : nil }
-        let repsText = repsDelta.flatMap { $0 != 0 ? FormatHelpers.signedRepsText($0) : nil }
+        return "\(exerciseName) — \(changeText(separator: ", "))"
+    }
 
+    private func changeText(separator: String) -> String {
+        let weightText = displayWeightDelta.map(FormatHelpers.signedKilogramText)
+        let repsText = displayRepsDelta.map(FormatHelpers.signedRepsText)
         let segments = [weightText, repsText].compactMap { $0 }
-        if segments.isEmpty {
-            return "\(exerciseName) — \(Strings.Comparison.samePerformance)"
+
+        guard !segments.isEmpty else {
+            return Strings.Comparison.samePerformance
         }
 
-        return "\(exerciseName) — \(segments.joined(separator: ", "))"
+        return segments.joined(separator: separator)
     }
 }

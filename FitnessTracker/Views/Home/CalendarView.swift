@@ -13,7 +13,10 @@ struct CalendarView: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
                 Button(action: onPreviousMonth) {
-                    Image(systemName: "chevron.left")
+                    Label("Önceki ay", systemImage: "chevron.left")
+                        .labelStyle(.iconOnly)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
 
                 Spacer()
@@ -24,7 +27,10 @@ struct CalendarView: View {
                 Spacer()
 
                 Button(action: onNextMonth) {
-                    Image(systemName: "chevron.right")
+                    Label("Sonraki ay", systemImage: "chevron.right")
+                        .labelStyle(.iconOnly)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
             }
             .buttonStyle(.plain)

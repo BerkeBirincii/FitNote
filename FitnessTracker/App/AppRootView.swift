@@ -10,9 +10,10 @@ struct AppRootView: View {
 }
 
 private enum AppTab: Hashable {
+    case templates
     case home
-    case create
     case analytics
+    case create
 }
 
 struct RootTabView: View {
@@ -32,6 +33,12 @@ struct RootTabView: View {
         @Bindable var bindableHomeViewModel = homeViewModel
 
         TabView(selection: tabSelection) {
+            TemplateManagerView()
+                .tag(AppTab.templates)
+                .tabItem {
+                    Label(Strings.Templates.title, systemImage: "square.stack.3d.up")
+                }
+
             NavigationStack {
                 HomeView(viewModel: bindableHomeViewModel)
             }
@@ -40,12 +47,6 @@ struct RootTabView: View {
                 Label(Strings.Home.title, systemImage: "house")
             }
 
-            EmptyView()
-                .tag(AppTab.create)
-                .tabItem {
-                    Label("Create", systemImage: "plus.circle")
-                }
-
             NavigationStack {
                 AnalyticsView(viewModel: analyticsViewModel)
             }
@@ -53,6 +54,12 @@ struct RootTabView: View {
             .tabItem {
                 Label(Strings.Analytics.title, systemImage: "chart.bar")
             }
+
+            EmptyView()
+                .tag(AppTab.create)
+                .tabItem {
+                    Label("Create", systemImage: "plus.circle")
+                }
         }
         .fullScreenCover(isPresented: creationPresentationBinding, onDismiss: dismissCreationFlow) {
             if let date = bindableHomeViewModel.selectedCreationDate {

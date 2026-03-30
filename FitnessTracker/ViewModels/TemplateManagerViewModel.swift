@@ -70,12 +70,22 @@ final class TemplateEditorViewModel {
 
     func commitExerciseName(at index: Int) {
         guard drafts.indices.contains(index) else { return }
-        drafts[index].exerciseName = ExerciseNormalizer.normalize(drafts[index].exerciseName)
+        drafts[index].exerciseName = ExerciseNormalizer.displayName(for: drafts[index].exerciseName)
     }
 
     func updateWeight(at index: Int, value: String) {
         guard drafts.indices.contains(index) else { return }
         drafts[index].weightText = sanitizeDecimalInput(value)
+    }
+
+    func weightValue(at index: Int) -> Double {
+        guard drafts.indices.contains(index) else { return 0 }
+        return FormatHelpers.parseWeight(drafts[index].weightText) ?? 0
+    }
+
+    func updateWeight(at index: Int, value: Double) {
+        guard drafts.indices.contains(index) else { return }
+        drafts[index].weightText = value > 0 ? FormatHelpers.decimalString(value) : "0"
     }
 
     func updateSets(at index: Int, value: String) {
@@ -102,6 +112,16 @@ final class TemplateEditorViewModel {
             weight: shouldShowNumericValidation(for: draft.id, field: .weight) ? validation.weight : nil,
             sets: shouldShowNumericValidation(for: draft.id, field: .sets) ? validation.sets : nil,
             reps: shouldShowNumericValidation(for: draft.id, field: .reps) ? validation.reps : nil
+        )
+    }
+
+    func exerciseValidation(at index: Int) -> ExerciseFieldValidation {
+        let validation = validation(at: index)
+        return ExerciseFieldValidation(
+            exerciseName: validation.exerciseName,
+            weight: validation.weight,
+            sets: validation.sets,
+            reps: validation.reps
         )
     }
 
@@ -132,21 +152,8 @@ final class TemplateEditorViewModel {
     }
 
     func suggestions(for query: String) -> [String] {
-        let normalizedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard normalizedQuery.count >= 2 else { return [] }
-
         let pool = Array(Set(ExerciseNormalizer.canonicalExercises + drafts.map(\.exerciseName))).sorted()
-        let prefixMatches = pool.filter { $0.lowercased().hasPrefix(normalizedQuery) }.sorted()
-        let containsMatches = pool.filter {
-            !$0.lowercased().hasPrefix(normalizedQuery) && $0.lowercased().contains(normalizedQuery)
-        }.sorted()
-        let fuzzyMatches = pool.filter {
-            !$0.lowercased().hasPrefix(normalizedQuery) &&
-            !$0.lowercased().contains(normalizedQuery) &&
-            isFuzzyMatch(query: normalizedQuery, candidate: $0.lowercased())
-        }.sorted()
-
-        return Array((prefixMatches + containsMatches + fuzzyMatches).uniqued().prefix(5))
+        return ExerciseNormalizer.suggestions(from: pool, query: query)
     }
 
     func save() {
@@ -196,18 +203,6 @@ final class TemplateEditorViewModel {
         let allowedCharacters = CharacterSet(charactersIn: "0123456789,.")
         let filtered = input.unicodeScalars.filter { allowedCharacters.contains($0) }
         return String(String.UnicodeScalarView(filtered))
-    }
-
-    private func isFuzzyMatch(query: String, candidate: String) -> Bool {
-        var candidateIndex = candidate.startIndex
-        for character in query {
-            if let found = candidate[candidateIndex...].firstIndex(of: character) {
-                candidateIndex = candidate.index(after: found)
-            } else {
-                return false
-            }
-        }
-        return true
     }
 
     private func rawValidation(for draft: TemplateExerciseDraft) -> TemplateFieldValidation {

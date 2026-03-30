@@ -1,0 +1,68 @@
+{
+  "name": "[TODO: marketplace-name]",
+  "interface": {
+    "displayName": "[TODO: Marketplace Display Name]"
+  },
+  "plugins": [
+    {
+      "name": "fitnesstracker-release-guard",
+      "source": {
+        "source": "local",
+        "path": "./plugins/fitnesstracker-release-guard"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "fitnesstracker-data-lab",
+      "source": {
+        "source": "local",
+        "path": "./plugins/fitnesstracker-data-lab"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "fitnesstracker-ux-reviewer",
+      "source": {
+        "source": "local",
+        "path": "./plugins/fitnesstracker-ux-reviewer"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "fitnesstracker-domain-guard",
+      "source": {
+        "source": "local",
+        "path": "./plugins/fitnesstracker-domain-guard"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "fitnesstracker-ui-proof",
+      "source": {
+        "source": "local",
+        "path": "./plugins/fitnesstracker-ui-proof"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
