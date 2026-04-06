@@ -61,6 +61,202 @@ final class FitnessTrackerUITests: XCTestCase {
     }
 
     @MainActor
+    func testAnalyticsEmptyStateCTAOpensCreationFlow() throws {
+        let app = launchApp()
+        navigate(to: .analytics, in: app)
+
+        let emptyStateTitle = app.staticTexts["Gösterilecek veri yok"]
+        XCTAssertTrue(emptyStateTitle.waitForExistence(timeout: 5))
+
+        let startWorkoutButton = app.buttons["Yeni antrenman başlat"]
+        XCTAssertTrue(startWorkoutButton.waitForExistence(timeout: 5))
+        startWorkoutButton.tap()
+
+        XCTAssertTrue(app.navigationBars["Yeni Antrenman"].waitForExistence(timeout: 5))
+        attachScreenshot(from: app, named: "analytics-empty-cta")
+    }
+
+    @MainActor
+    func testDraftIsRestoredAfterSaveAndClose() throws {
+        let app = launchApp()
+        waitForHomeScreen(in: app)
+
+        app.buttons["Yeni antrenman başlat"].tap()
+        XCTAssertTrue(app.navigationBars["Yeni Antrenman"].waitForExistence(timeout: 5))
+
+        app.buttons["creation.mode.manualAdd"].tap()
+        XCTAssertTrue(app.staticTexts["Antrenman türü seç"].waitForExistence(timeout: 5))
+
+        app.buttons["creation.type.push"].tap()
+        XCTAssertTrue(app.navigationBars["İtiş"].waitForExistence(timeout: 5))
+
+        let addExerciseButton = app.buttons["editor.addExercise"]
+        XCTAssertTrue(addExerciseButton.waitForExistence(timeout: 5))
+        addExerciseButton.tap()
+
+        let draftExerciseName = "Codex Draft Move"
+        let nameField = app.textFields["exercise.name.0"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 5))
+        nameField.tap()
+        nameField.typeText(draftExerciseName)
+        app.toolbars.buttons["Bitti"].tap()
+
+        let closeButton = app.buttons["creation.close"]
+        XCTAssertTrue(closeButton.waitForExistence(timeout: 5))
+        closeButton.tap()
+        let saveDraftButton = app.buttons["Taslağı Sakla ve Kapat"]
+        XCTAssertTrue(saveDraftButton.waitForExistence(timeout: 5))
+        saveDraftButton.tap()
+
+        waitForHomeScreen(in: app)
+
+        app.buttons["Yeni antrenman başlat"].tap()
+        XCTAssertTrue(app.navigationBars["İtiş"].waitForExistence(timeout: 5))
+
+        let restoredNameField = app.textFields["exercise.name.0"]
+
+        XCTAssertTrue(restoredNameField.waitForExistence(timeout: 5))
+        XCTAssertEqual(restoredNameField.value as? String, draftExerciseName)
+
+        attachScreenshot(from: app, named: "draft-restored")
+    }
+
+    @MainActor
+    func testEditorDateChangeAppearsInPreview() throws {
+        let app = launchApp()
+        waitForHomeScreen(in: app)
+
+        app.buttons["Yeni antrenman başlat"].tap()
+        XCTAssertTrue(app.navigationBars["Yeni Antrenman"].waitForExistence(timeout: 5))
+
+        app.buttons["creation.mode.manualAdd"].tap()
+        XCTAssertTrue(app.staticTexts["Antrenman türü seç"].waitForExistence(timeout: 5))
+
+        app.buttons["creation.type.push"].tap()
+        XCTAssertTrue(app.navigationBars["İtiş"].waitForExistence(timeout: 5))
+
+        let expectedDate = Calendar(identifier: .gregorian).date(byAdding: .day, value: -1, to: Date()) ?? Date()
+        let expectedDateText = turkishMediumDate(expectedDate)
+
+        let changeDateButton = app.buttons["editor.changeDate"]
+        XCTAssertTrue(changeDateButton.waitForExistence(timeout: 5))
+        changeDateButton.tap()
+
+        let dateCalendar = app.otherElements["editor.dateCalendar"]
+        XCTAssertTrue(dateCalendar.waitForExistence(timeout: 5))
+
+        let expectedDay = String(Calendar(identifier: .gregorian).component(.day, from: expectedDate))
+        let dayButton = dateCalendar.buttons[expectedDay]
+        XCTAssertTrue(dayButton.waitForExistence(timeout: 5))
+        dayButton.tap()
+
+        let calendarDismissed = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == false"),
+            object: dateCalendar
+        )
+        XCTAssertEqual(XCTWaiter().wait(for: [calendarDismissed], timeout: 5), .completed)
+
+        let dateSummary = app.staticTexts["editor.dateSummary"]
+        XCTAssertTrue(dateSummary.waitForExistence(timeout: 5))
+        XCTAssertEqual(dateSummary.label, expectedDateText)
+
+        let addExerciseButton = app.buttons["editor.addExercise"]
+        XCTAssertTrue(addExerciseButton.waitForExistence(timeout: 5))
+        addExerciseButton.tap()
+
+        let nameField = app.textFields["exercise.name.0"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 5))
+        nameField.tap()
+        nameField.typeText("Bench Press")
+        app.toolbars.buttons["Bitti"].tap()
+
+        let weightField = app.textFields["exercise.weight.0"]
+        XCTAssertTrue(weightField.waitForExistence(timeout: 5))
+        weightField.tap()
+        weightField.typeText("20")
+        app.toolbars.buttons["Bitti"].tap()
+
+        let previewButton = app.buttons["editor.primaryAction"]
+        scrollUntilVisible(previewButton, in: app)
+        XCTAssertTrue(previewButton.waitForExistence(timeout: 5))
+        previewButton.tap()
+
+        XCTAssertTrue(app.navigationBars["Önizleme"].waitForExistence(timeout: 5))
+        let previewDate = app.staticTexts["creation.preview.date"]
+        XCTAssertTrue(previewDate.waitForExistence(timeout: 5))
+        XCTAssertEqual(previewDate.label, expectedDateText)
+
+        attachScreenshot(from: app, named: "editor-date-preview")
+    }
+
+    @MainActor
+    func testWorkoutDetailEditShowsDateCalendar() throws {
+        let app = launchApp(seedSampleData: true)
+        waitForHomeScreen(in: app)
+
+        let todayWorkoutButton = app.buttons.matching(
+            NSPredicate(format: "label BEGINSWITH %@", localizedShortDate(Date()))
+        ).firstMatch
+
+        XCTAssertTrue(todayWorkoutButton.waitForExistence(timeout: 5))
+        todayWorkoutButton.tap()
+        XCTAssertTrue(app.navigationBars["Antrenman Detayı"].waitForExistence(timeout: 5))
+
+        let editButton = app.buttons["Düzenle"]
+        XCTAssertTrue(editButton.waitForExistence(timeout: 5))
+        editButton.tap()
+
+        let changeDateButton = app.buttons["editor.changeDate"]
+        let dateSummary = app.staticTexts["editor.dateSummary"]
+
+        XCTAssertTrue(changeDateButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(dateSummary.waitForExistence(timeout: 5))
+        changeDateButton.tap()
+
+        let dateCalendar = app.otherElements["editor.dateCalendar"]
+        XCTAssertTrue(dateCalendar.waitForExistence(timeout: 5))
+
+        attachScreenshot(from: app, named: "workout-detail-date-calendar")
+    }
+
+    @MainActor
+    func testAppLaunchRecoversFromCorruptedStore() throws {
+        let app = launchApp(extraLaunchArguments: ["UITEST_FORCE_STORE_RECOVERY"])
+        waitForHomeScreen(in: app)
+
+        let launchNotice = app.staticTexts["app.launchNotice"]
+        XCTAssertTrue(launchNotice.waitForExistence(timeout: 5))
+        XCTAssertEqual(
+            launchNotice.label,
+            "Yerel veri dosyası açılamadı. Uygulama temiz veriyle açıldı; eski dosya güvenliğe alındı."
+        )
+
+        attachScreenshot(from: app, named: "app-launch-recovery")
+    }
+
+    @MainActor
+    func testSettingsBackupPreparationShowsShareAction() throws {
+        let app = launchApp(seedSampleData: true)
+        waitForHomeScreen(in: app)
+
+        let settingsButton = app.buttons["home.openSettings"]
+        XCTAssertTrue(settingsButton.waitForExistence(timeout: 5))
+        settingsButton.tap()
+
+        XCTAssertTrue(app.navigationBars["Ayarlar"].waitForExistence(timeout: 5))
+
+        let prepareBackupButton = app.buttons["settings.prepareBackup"]
+        XCTAssertTrue(prepareBackupButton.waitForExistence(timeout: 5))
+        prepareBackupButton.tap()
+
+        let backupReadyTitle = app.staticTexts["Yedek dosyası hazır"]
+        XCTAssertTrue(backupReadyTitle.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Yedeği Paylaş"].waitForExistence(timeout: 5))
+
+        attachScreenshot(from: app, named: "settings-backup-ready")
+    }
+
+    @MainActor
     func testPluginRequestedScenarioCapture() throws {
         guard let request = captureRequest() else {
             throw XCTSkip("UI proof capture scenario not requested.")
@@ -77,13 +273,15 @@ final class FitnessTrackerUITests: XCTestCase {
         attachScreenshot(from: app, named: attachmentName)
     }
 
-    private func launchApp(seedSampleData: Bool = false) -> XCUIApplication {
+    private func launchApp(seedSampleData: Bool = false, extraLaunchArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["UITEST_MODE", "UITEST_RESET_DATA"]
 
         if seedSampleData {
             app.launchArguments.append("UITEST_SEED_SAMPLE_DATA")
         }
+
+        app.launchArguments.append(contentsOf: extraLaunchArguments)
 
         app.launch()
         return app
@@ -139,6 +337,33 @@ final class FitnessTrackerUITests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+
+    @MainActor
+    private func scrollUntilVisible(_ element: XCUIElement, in app: XCUIApplication, maxSwipes: Int = 6) {
+        for _ in 0..<maxSwipes {
+            if element.exists {
+                return
+            }
+
+            app.swipeUp()
+        }
+    }
+
+    private func localizedShortDate(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "tr_TR")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.dateStyle = .medium
+        return formatter.string(from: date)
+    }
+
+    private func turkishMediumDate(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "tr_TR")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.dateStyle = .medium
+        return formatter.string(from: date)
     }
 
     private func captureRequest() -> (scenarioName: String, screenshotName: String?)? {

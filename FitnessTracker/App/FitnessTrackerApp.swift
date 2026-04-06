@@ -2,12 +2,12 @@ import SwiftUI
 
 @main
 struct FitnessTrackerApp: App {
-    let modelContainer = AppContainer.sharedContainer
+    let bootstrap = AppContainer.sharedBootstrap
 
     var body: some Scene {
         WindowGroup {
-            AppRootView()
-                .modelContainer(modelContainer)
+            AppRootView(launchNotice: bootstrap.launchNotice)
+                .modelContainer(bootstrap.container)
         }
     }
 }

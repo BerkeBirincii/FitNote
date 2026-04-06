@@ -3,6 +3,12 @@ import SwiftUI
 
 struct AnalyticsView: View {
     @Bindable var viewModel: AnalyticsViewModel
+    let onStartWorkout: (() -> Void)?
+
+    init(viewModel: AnalyticsViewModel, onStartWorkout: (() -> Void)? = nil) {
+        self.viewModel = viewModel
+        self.onStartWorkout = onStartWorkout
+    }
 
     var body: some View {
         ScrollView {
@@ -72,7 +78,10 @@ struct AnalyticsView: View {
                         EmptyStateView(
                             icon: "chart.bar",
                             title: Strings.Analytics.emptyTitle,
-                            message: Strings.Analytics.emptyMessage
+                            message: Strings.Analytics.emptyMessage,
+                            actionTitle: Strings.Home.startTodayWorkout,
+                            actionAccessibilityIdentifier: "analytics.empty.startWorkout",
+                            action: onStartWorkout
                         )
                         .accessibilityIdentifier("analytics.empty.global")
                     }

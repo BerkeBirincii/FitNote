@@ -4,21 +4,24 @@ struct ExerciseWeightField: View {
     @Binding var weight: Double
     let showError: Bool
     let shakeTrigger: Int
+    let accessibilityIdentifier: String
 
     @State private var text: String
     @State private var shakeProgress: CGFloat = 0
     @FocusState private var isFocused: Bool
 
-    init(weight: Binding<Double>, showError: Bool, shakeTrigger: Int) {
+    init(weight: Binding<Double>, showError: Bool, shakeTrigger: Int, accessibilityIdentifier: String) {
         self._weight = weight
         self.showError = showError
         self.shakeTrigger = shakeTrigger
+        self.accessibilityIdentifier = accessibilityIdentifier
         _text = State(initialValue: Self.displayText(for: weight.wrappedValue))
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             TextField("0,0 kg", text: $text)
+                .accessibilityIdentifier(accessibilityIdentifier)
                 .keyboardType(.decimalPad)
                 .focused($isFocused)
                 .padding(12)
@@ -111,12 +114,14 @@ struct ExerciseCountField: View {
     let showError: Bool
     let errorText: String
     let shakeTrigger: Int
+    let accessibilityIdentifier: String
 
     @State private var shakeProgress: CGFloat = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             TextField(placeholder, text: $text)
+                .accessibilityIdentifier(accessibilityIdentifier)
                 .keyboardType(.numberPad)
                 .padding(12)
                 .background(Color(uiColor: .secondarySystemBackground))

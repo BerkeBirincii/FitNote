@@ -6,6 +6,7 @@ struct ExerciseNameTextField: View {
     let suggestions: [String]
     let onSuggestionSelected: (String) -> Void
     let onCommit: () -> Void
+    let accessibilityIdentifier: String
 
     @FocusState private var isFocused: Bool
 
@@ -13,6 +14,7 @@ struct ExerciseNameTextField: View {
         let uniqueSuggestions = deduplicatedSuggestions
 
         TextField(title, text: $text)
+            .accessibilityIdentifier(accessibilityIdentifier)
             .textInputAutocapitalization(.words)
             .autocorrectionDisabled()
             .focused($isFocused)

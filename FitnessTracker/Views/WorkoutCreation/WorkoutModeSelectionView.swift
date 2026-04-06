@@ -23,6 +23,7 @@ struct WorkoutModeSelectionView: View {
                         WorkoutModeCard(mode: mode)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("creation.mode.\(mode.automationID)")
                 }
             }
             .padding(16)

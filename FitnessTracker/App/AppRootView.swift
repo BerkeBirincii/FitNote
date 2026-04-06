@@ -3,9 +3,10 @@ import SwiftUI
 
 struct AppRootView: View {
     @Environment(\.modelContext) private var modelContext
+    let launchNotice: String?
 
     var body: some View {
-        RootTabView(modelContext: modelContext)
+        RootTabView(modelContext: modelContext, launchNotice: launchNotice)
     }
 }
 
@@ -18,15 +19,21 @@ private enum AppTab: Hashable {
 
 struct RootTabView: View {
     private let modelContext: ModelContext
+    private let launchNotice: String?
     @State private var homeViewModel: HomeViewModel
     @State private var analyticsViewModel: AnalyticsViewModel
+    @State private var creationViewModel: WorkoutCreationViewModel?
+    @State private var savedCreationSnapshots: [Date: WorkoutCreationRecoverySnapshot] = [:]
     @State private var selectedTab: AppTab = .home
     @State private var selectedDetent: PresentationDetent = .medium
+    @State private var visibleLaunchNotice: String?
 
-    init(modelContext: ModelContext) {
+    init(modelContext: ModelContext, launchNotice: String? = nil) {
         self.modelContext = modelContext
+        self.launchNotice = launchNotice
         _homeViewModel = State(initialValue: HomeViewModel(modelContext: modelContext))
         _analyticsViewModel = State(initialValue: AnalyticsViewModel(modelContext: modelContext))
+        _visibleLaunchNotice = State(initialValue: launchNotice)
     }
 
     var body: some View {
@@ -48,7 +55,10 @@ struct RootTabView: View {
             }
 
             NavigationStack {
-                AnalyticsView(viewModel: analyticsViewModel)
+                AnalyticsView(viewModel: analyticsViewModel) {
+                    selectedTab = .home
+                    homeViewModel.tapFAB()
+                }
             }
             .tag(AppTab.analytics)
             .tabItem {
@@ -62,11 +72,15 @@ struct RootTabView: View {
                 }
         }
         .fullScreenCover(isPresented: creationPresentationBinding, onDismiss: dismissCreationFlow) {
-            if let date = bindableHomeViewModel.selectedCreationDate {
+            if let creationViewModel {
                 WorkoutCreationFlowView(
-                    viewModel: WorkoutCreationViewModel(modelContext: modelContext, initialDate: date),
+                    viewModel: creationViewModel,
                     onCompleted: {
+                        storeCreationSnapshot(nil, for: creationViewModel.initialDate)
                         await refreshContent()
+                    },
+                    onClose: { snapshot in
+                        storeCreationSnapshot(snapshot, for: creationViewModel.initialDate)
                     }
                 )
             } else {
@@ -110,6 +124,30 @@ struct RootTabView: View {
             await homeViewModel.bootstrap()
             await analyticsViewModel.reload()
         }
+        .overlay(alignment: .bottom) {
+            if let visibleLaunchNotice {
+                ToastOverlayView(message: visibleLaunchNotice)
+                    .accessibilityIdentifier("app.launchNotice")
+                    .task(id: visibleLaunchNotice) {
+                        do {
+                            try await Task.sleep(for: .seconds(8))
+                        } catch {
+                            return
+                        }
+
+                        guard !Task.isCancelled, self.visibleLaunchNotice == visibleLaunchNotice else { return }
+                        self.visibleLaunchNotice = nil
+                    }
+            }
+        }
+        .onChange(of: bindableHomeViewModel.selectedCreationDate) { _, newDate in
+            guard let newDate else {
+                creationViewModel = nil
+                return
+            }
+
+            presentCreationFlow(for: newDate)
+        }
     }
 
     private var tabSelection: Binding<AppTab> {
@@ -131,7 +169,7 @@ struct RootTabView: View {
 
     private var creationPresentationBinding: Binding<Bool> {
         Binding(
-            get: { homeViewModel.selectedCreationDate != nil },
+            get: { creationViewModel != nil },
             set: { isPresented in
                 guard !isPresented else { return }
                 dismissCreationFlow()
@@ -140,8 +178,30 @@ struct RootTabView: View {
     }
 
     private func dismissCreationFlow() {
+        creationViewModel = nil
         homeViewModel.selectedCreationDate = nil
         homeViewModel.isCreationPresented = false
+    }
+
+    private func presentCreationFlow(for date: Date) {
+        let normalizedDate = DateHelpers.startOfDay(date)
+        guard creationViewModel?.initialDate != normalizedDate else { return }
+
+        creationViewModel = WorkoutCreationViewModel(
+            modelContext: modelContext,
+            initialDate: normalizedDate,
+            restoredSnapshot: savedCreationSnapshots[normalizedDate]
+        )
+    }
+
+    private func storeCreationSnapshot(_ snapshot: WorkoutCreationRecoverySnapshot?, for date: Date) {
+        let normalizedDate = DateHelpers.startOfDay(date)
+
+        if let snapshot {
+            savedCreationSnapshots[normalizedDate] = snapshot
+        } else {
+            savedCreationSnapshots.removeValue(forKey: normalizedDate)
+        }
     }
 
     private func refreshContent() async {
@@ -156,6 +216,6 @@ struct RootTabView: View {
 }
 
 #Preview {
-    AppRootView()
+    AppRootView(launchNotice: nil)
         .modelContainer(PreviewData.previewContainer)
 }

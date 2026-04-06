@@ -2,6 +2,15 @@ import SwiftData
 import Foundation
 
 enum AppContainer {
+    struct BootstrapResult {
+        let container: ModelContainer
+        let launchNotice: String?
+    }
+
+    private enum ContainerBootstrapError: Error {
+        case simulatedOpenFailure
+    }
+
     private static let processInfo = ProcessInfo.processInfo
 
     static let schema = Schema([
@@ -12,30 +21,30 @@ enum AppContainer {
     ])
 
     @MainActor
-    static let sharedContainer: ModelContainer = {
+    static let sharedBootstrap: BootstrapResult = {
         do {
             if isUITesting {
-                return try makeUITestContainer()
+                return try makeUITestBootstrap()
             }
 
-            let applicationSupport = try FileManager.default.url(
-                for: .applicationSupportDirectory,
-                in: .userDomainMask,
-                appropriateFor: nil,
-                create: true
-            ).appending(path: "FitnessTracker.store")
-            let configuration = ModelConfiguration(schema: schema, url: applicationSupport)
-            let container = try ModelContainer(for: schema, configurations: [configuration])
-
-            if shouldSeedDevelopmentDummyData {
-                try seedDevelopmentDummyData(in: container.mainContext)
-            }
-
-            return container
+            let storeURL = try persistentStoreURL()
+            return try openStoredContainer(
+                at: storeURL,
+                seedTemplates: false,
+                seedSampleWorkouts: false,
+                seedDevelopmentData: shouldSeedDevelopmentDummyData
+            )
         } catch {
-            fatalError("ModelContainer oluşturulamadı: \(error.localizedDescription)")
+            let fallbackContainer = makeInMemoryContainer()
+            return BootstrapResult(
+                container: fallbackContainer,
+                launchNotice: Strings.Persistence.temporaryStore
+            )
         }
     }()
+
+    @MainActor
+    static let sharedContainer: ModelContainer = sharedBootstrap.container
 
     private static var isUITesting: Bool {
         processInfo.arguments.contains("UITEST_MODE")
@@ -53,28 +62,165 @@ enum AppContainer {
         processInfo.arguments.contains("SEED_DEVELOPMENT_DUMMY_DATA")
     }
 
+    private static var shouldForceUITestStoreRecovery: Bool {
+        processInfo.arguments.contains("UITEST_FORCE_STORE_RECOVERY")
+    }
+
+    private static func persistentStoreURL() throws -> URL {
+        try FileManager.default.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+        ).appending(path: "FitnessTracker.store")
+    }
+
+    private static func storeArtifactURLs(for storeURL: URL) -> [URL] {
+        [
+            storeURL,
+            URL(fileURLWithPath: storeURL.path + "-shm"),
+            URL(fileURLWithPath: storeURL.path + "-wal")
+        ]
+    }
+
+    private static func makeStoredContainer(at storeURL: URL) throws -> ModelContainer {
+        let configuration = ModelConfiguration(schema: schema, url: storeURL)
+        return try ModelContainer(for: schema, configurations: [configuration])
+    }
+
     @MainActor
-    private static func makeUITestContainer() throws -> ModelContainer {
+    private static func openStoredContainer(
+        at storeURL: URL,
+        seedTemplates: Bool,
+        seedSampleWorkouts: Bool,
+        seedDevelopmentData: Bool,
+        simulateInitialFailure: Bool = false
+    ) throws -> BootstrapResult {
+        do {
+            if simulateInitialFailure {
+                throw ContainerBootstrapError.simulatedOpenFailure
+            }
+
+            let container = try makeStoredContainer(at: storeURL)
+            try postOpenSetup(
+                for: container,
+                seedTemplates: seedTemplates,
+                seedSampleWorkouts: seedSampleWorkouts,
+                seedDevelopmentData: seedDevelopmentData
+            )
+            return BootstrapResult(container: container, launchNotice: nil)
+        } catch {
+            try archiveStoreArtifactsIfNeeded(at: storeURL)
+
+            do {
+                let recoveredContainer = try makeStoredContainer(at: storeURL)
+                try postOpenSetup(
+                    for: recoveredContainer,
+                    seedTemplates: seedTemplates,
+                    seedSampleWorkouts: seedSampleWorkouts,
+                    seedDevelopmentData: seedDevelopmentData
+                )
+                return BootstrapResult(
+                    container: recoveredContainer,
+                    launchNotice: Strings.Persistence.recoveredStore
+                )
+            } catch {
+                let fallbackContainer = makeInMemoryContainer()
+                try? postOpenSetup(
+                    for: fallbackContainer,
+                    seedTemplates: seedTemplates,
+                    seedSampleWorkouts: seedSampleWorkouts,
+                    seedDevelopmentData: seedDevelopmentData
+                )
+                return BootstrapResult(
+                    container: fallbackContainer,
+                    launchNotice: Strings.Persistence.temporaryStore
+                )
+            }
+        }
+    }
+
+    @MainActor
+    private static func postOpenSetup(
+        for container: ModelContainer,
+        seedTemplates: Bool,
+        seedSampleWorkouts: Bool,
+        seedDevelopmentData: Bool
+    ) throws {
+        let context = container.mainContext
+
+        if seedTemplates {
+            let templateService = TemplatePersistenceService(modelContext: context)
+            try? templateService.seedTemplatesIfNeeded()
+        }
+
+        if seedSampleWorkouts {
+            try seedSampleWorkoutsIfNeeded(in: context)
+        }
+
+        if seedDevelopmentData {
+            try seedDevelopmentDummyData(in: context)
+        }
+    }
+
+    private static func archiveStoreArtifactsIfNeeded(at storeURL: URL) throws {
+        let fileManager = FileManager.default
+        let artifactURLs = storeArtifactURLs(for: storeURL)
+            .filter { fileManager.fileExists(atPath: $0.path) }
+
+        guard !artifactURLs.isEmpty else { return }
+
+        let archiveDirectory = storeURL
+            .deletingLastPathComponent()
+            .appending(path: "RecoveredStores", directoryHint: .isDirectory)
+            .appending(path: recoveryDirectoryName(), directoryHint: .isDirectory)
+
+        try fileManager.createDirectory(at: archiveDirectory, withIntermediateDirectories: true)
+
+        for artifactURL in artifactURLs {
+            let destinationURL = archiveDirectory.appending(path: artifactURL.lastPathComponent)
+            if fileManager.fileExists(atPath: destinationURL.path) {
+                try? fileManager.removeItem(at: destinationURL)
+            }
+            try fileManager.moveItem(at: artifactURL, to: destinationURL)
+        }
+    }
+
+    private static func recoveryDirectoryName() -> String {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withDashSeparatorInDate, .withColonSeparatorInTime]
+        return "Recovery-\(formatter.string(from: Date()).replacingOccurrences(of: ":", with: "-"))"
+    }
+
+    private static func makeInMemoryContainer() -> ModelContainer {
+        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        do {
+            return try ModelContainer(for: schema, configurations: [configuration])
+        } catch {
+            fatalError("In-memory ModelContainer oluşturulamadı: \(error.localizedDescription)")
+        }
+    }
+
+    @MainActor
+    private static func makeUITestBootstrap() throws -> BootstrapResult {
         let fileManager = FileManager.default
         let uiTestDirectory = fileManager.temporaryDirectory.appending(path: "FitnessTrackerUITests", directoryHint: .isDirectory)
         try fileManager.createDirectory(at: uiTestDirectory, withIntermediateDirectories: true)
 
         let storeURL = uiTestDirectory.appending(path: "FitnessTracker.store")
-        if shouldResetUITestData, fileManager.fileExists(atPath: storeURL.path) {
-            try? fileManager.removeItem(at: storeURL)
+        if shouldResetUITestData {
+            for artifactURL in storeArtifactURLs(for: storeURL) where fileManager.fileExists(atPath: artifactURL.path) {
+                try? fileManager.removeItem(at: artifactURL)
+            }
         }
 
-        let configuration = ModelConfiguration(schema: schema, url: storeURL)
-        let container = try ModelContainer(for: schema, configurations: [configuration])
-        let context = container.mainContext
-        let templateService = TemplatePersistenceService(modelContext: context)
-        try? templateService.seedTemplatesIfNeeded()
-
-        if shouldSeedUITestSampleData {
-            try seedSampleWorkoutsIfNeeded(in: context)
-        }
-
-        return container
+        return try openStoredContainer(
+            at: storeURL,
+            seedTemplates: true,
+            seedSampleWorkouts: shouldSeedUITestSampleData,
+            seedDevelopmentData: false,
+            simulateInitialFailure: shouldForceUITestStoreRecovery
+        )
     }
 
     @MainActor

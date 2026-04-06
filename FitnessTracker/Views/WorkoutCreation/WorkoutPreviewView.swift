@@ -15,6 +15,7 @@ struct WorkoutPreviewView: View {
                     TagBadgeView(text: workoutType.rawValue, group: workoutType)
                     Text(DateHelpers.shortDate(date))
                         .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("creation.preview.date")
                 }
                 .padding(.vertical, 4)
             }
@@ -32,7 +33,9 @@ struct WorkoutPreviewView: View {
 
             Section {
                 Button(Strings.WorkoutCreation.editDraft, action: onEdit)
+                    .accessibilityIdentifier("creation.preview.edit")
                 Button(Strings.General.saveWorkout, action: onSave)
+                    .accessibilityIdentifier("creation.preview.save")
                     .buttonStyle(.borderedProminent)
                     .disabled(isSaving)
             }

@@ -39,6 +39,7 @@ struct WorkoutTypeSelectionView: View {
                             )
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("creation.type.\(group.automationID)")
                     }
                 }
                 .padding(.horizontal)

@@ -2,7 +2,9 @@ import Observation
 import SwiftUI
 
 struct HomeView: View {
+    @Environment(\.modelContext) private var modelContext
     @Bindable var viewModel: HomeViewModel
+    @State private var isSettingsPresented = false
 
     var body: some View {
         ScrollView {
@@ -43,6 +45,20 @@ struct HomeView: View {
         }
         .accessibilityIdentifier("home.screen")
         .navigationTitle(Strings.Home.title)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    isSettingsPresented = true
+                } label: {
+                    Image(systemName: "gearshape")
+                }
+                .accessibilityIdentifier("home.openSettings")
+                .accessibilityLabel(Strings.Settings.title)
+            }
+        }
+        .sheet(isPresented: $isSettingsPresented) {
+            SettingsView(viewModel: SettingsViewModel(modelContext: modelContext))
+        }
         .alert(
             Strings.General.errorTitle,
             isPresented: Binding(

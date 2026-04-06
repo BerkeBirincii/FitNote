@@ -137,6 +137,33 @@ enum Strings {
         static let extraNegative = "Ekstra olumsuz"
     }
 
+    enum Persistence {
+        static let recoveredStore = "Yerel veri dosyası açılamadı. Uygulama temiz veriyle açıldı; eski dosya güvenliğe alındı."
+        static let temporaryStore = "Yerel veri dosyası açılamadı. Uygulama geçici hafızayla açıldı; bu oturumdaki kayıtlar kalıcı olmayacak."
+    }
+
+    enum Settings {
+        static let title = "Ayarlar"
+        static let backupTitle = "Veriyi dışa aktar"
+        static let backupMessage = "Antrenmanlarını ve şablonlarını tek bir JSON yedek dosyasına toplar."
+        static let prepareBackup = "Yedeği Hazırla"
+        static let preparingBackup = "Yedek hazırlanıyor..."
+        static let backupReadyTitle = "Yedek dosyası hazır"
+        static let shareBackup = "Yedeği Paylaş"
+
+        static func backupCounts(workouts: Int, templates: Int) -> String {
+            "\(workouts) antrenman · \(templates) şablon"
+        }
+
+        static func backupExerciseCounts(workoutExercises: Int, templateExercises: Int) -> String {
+            "\(workoutExercises) antrenman hareketi · \(templateExercises) şablon hareketi"
+        }
+
+        static func backupFileSummary(_ sizeText: String) -> String {
+            "Dosya boyutu: \(sizeText)"
+        }
+    }
+
     enum Templates {
         static let title = "Şablonlar"
         static let selectType = "Şablon türü seç"

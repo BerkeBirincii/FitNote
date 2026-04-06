@@ -31,14 +31,20 @@ struct ExerciseRowView: View {
                 text: Binding(get: { exerciseName }, set: onExerciseNameChanged),
                 suggestions: suggestions,
                 onSuggestionSelected: onSuggestionSelected,
-                onCommit: onExerciseNameCommitted
+                onCommit: onExerciseNameCommitted,
+                accessibilityIdentifier: "exercise.name.\(index)"
             )
 
             if let error = validation.exerciseName {
                 validationText(error)
             }
 
-            ExerciseWeightField(weight: weight, showError: showWeightError, shakeTrigger: weightShakeTrigger)
+            ExerciseWeightField(
+                weight: weight,
+                showError: showWeightError,
+                shakeTrigger: weightShakeTrigger,
+                accessibilityIdentifier: "exercise.weight.\(index)"
+            )
 
             HStack(alignment: .top, spacing: 12) {
                 ExerciseCountField(
@@ -46,7 +52,8 @@ struct ExerciseRowView: View {
                     placeholder: Strings.WorkoutCreation.setsPlaceholder,
                     showError: showSetsError,
                     errorText: Strings.Validation.setsZeroInline,
-                    shakeTrigger: setsShakeTrigger
+                    shakeTrigger: setsShakeTrigger,
+                    accessibilityIdentifier: "exercise.sets.\(index)"
                 )
 
                 ExerciseCountField(
@@ -54,7 +61,8 @@ struct ExerciseRowView: View {
                     placeholder: Strings.WorkoutCreation.repsPlaceholder,
                     showError: showRepsError,
                     errorText: Strings.Validation.repsZeroInline,
-                    shakeTrigger: repsShakeTrigger
+                    shakeTrigger: repsShakeTrigger,
+                    accessibilityIdentifier: "exercise.reps.\(index)"
                 )
             }
         }

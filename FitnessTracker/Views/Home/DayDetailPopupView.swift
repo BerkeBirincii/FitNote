@@ -11,11 +11,11 @@ struct DayDetailPopupView: View {
         NavigationStack {
             Group {
                 if viewModel.isEditing, let editor = viewModel.editor {
-                    ExerciseTableView(editor: editor, actionTitle: Strings.General.saveChanges) {
+                    ExerciseTableView(editor: editor, actionTitle: Strings.General.saveChanges, action: {
                         if viewModel.saveChanges() {
                             Task { await onChanged() }
                         }
-                    }
+                    }, onClose: nil)
                 } else {
                     List {
                         Section {

@@ -6,8 +6,11 @@ struct ExerciseTableView: View {
     @Bindable var editor: WorkoutEditorState
     let actionTitle: String
     let action: () -> Void
+    let onClose: (() -> Void)?
 
     @State private var editMode: EditMode = .inactive
+    @State private var isCalendarPresented = false
+    @State private var displayedMonth = DateHelpers.monthStart(for: Date())
 
     private var primaryActionSubtitle: String {
         switch actionTitle {
@@ -24,7 +27,18 @@ struct ExerciseTableView: View {
         ScrollViewReader { proxy in
             List {
                 Section {
-                    WorkoutTypeFocusCard(type: editor.draft.workoutType)
+                    VStack(spacing: 12) {
+                        WorkoutDateCard(
+                            date: editor.draft.date,
+                            validationMessage: editor.dateValidationMessage,
+                            onChangeDateTapped: {
+                                displayedMonth = DateHelpers.monthStart(for: editor.draft.date)
+                                isCalendarPresented = true
+                            }
+                        )
+
+                        WorkoutTypeFocusCard(type: editor.draft.workoutType)
+                    }
                     .padding(.vertical, 4)
                 }
 
@@ -76,7 +90,8 @@ struct ExerciseTableView: View {
                             title: Strings.General.addExercise,
                             subtitle: "Listeye yeni hareket ekle",
                             systemImage: "plus.circle.fill",
-                            isPrimary: false
+                            isPrimary: false,
+                            accessibilityIdentifier: "editor.addExercise"
                         ) {
                             editor.addExercise()
                         }
@@ -85,7 +100,8 @@ struct ExerciseTableView: View {
                             title: actionTitle,
                             subtitle: primaryActionSubtitle,
                             systemImage: "eye.fill",
-                            isPrimary: true
+                            isPrimary: true,
+                            accessibilityIdentifier: "editor.primaryAction"
                         ) {
                             handleSubmit(with: proxy)
                         }
@@ -103,9 +119,51 @@ struct ExerciseTableView: View {
             }
         }
         .environment(\.editMode, $editMode)
+        .sheet(isPresented: $isCalendarPresented) {
+            NavigationStack {
+                CalendarView(
+                    monthTitle: DateHelpers.monthTitle(for: displayedMonth),
+                    days: DateHelpers.monthDays(for: displayedMonth, workoutDates: Set<Date>()),
+                    onPreviousMonth: {
+                        displayedMonth = DateHelpers.monthDate(byAdding: -1, to: displayedMonth)
+                    },
+                    onNextMonth: {
+                        displayedMonth = DateHelpers.monthDate(byAdding: 1, to: displayedMonth)
+                    },
+                    onDayTapped: { day in
+                        guard let selectedDate = day.date else { return }
+                        editor.setDate(selectedDate)
+                        displayedMonth = DateHelpers.monthStart(for: selectedDate)
+                        isCalendarPresented = false
+                    }
+                )
+                .padding(16)
+                .accessibilityIdentifier("editor.dateCalendar")
+                .navigationTitle(Strings.WorkoutCreation.selectDate)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(Strings.General.close) {
+                            isCalendarPresented = false
+                        }
+                    }
+                }
+            }
+            .presentationDetents([.large])
+        }
+        .onAppear {
+            displayedMonth = DateHelpers.monthStart(for: editor.draft.date)
+        }
+        .onChange(of: editor.draft.date) { _, newDate in
+            displayedMonth = DateHelpers.monthStart(for: newDate)
+        }
         .toolbar {
-            if !editor.draft.exercises.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if let onClose {
+                    Button(Strings.General.close, action: onClose)
+                        .accessibilityIdentifier("creation.close")
+                }
+
+                if !editor.draft.exercises.isEmpty {
                     Button(editMode == .active ? Strings.General.done : Strings.General.reorder) {
                         withAnimation(.easeInOut) {
                             editMode = editMode == .active ? .inactive : .active
@@ -147,6 +205,50 @@ struct ExerciseTableView: View {
 
         DispatchQueue.main.asyncAfter(deadline: .now() + scrollStartDelay + scrollDuration + scrollSettleDelay) {
             editor.triggerShake(for: firstInvalidExerciseID)
+        }
+    }
+}
+
+private struct WorkoutDateCard: View {
+    let date: Date
+    let validationMessage: String?
+    let onChangeDateTapped: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(Strings.WorkoutCreation.selectDate)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+
+                Text(DateHelpers.shortDate(date))
+                    .font(.headline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .accessibilityIdentifier("editor.dateSummary")
+            }
+
+            Button(action: onChangeDateTapped) {
+                Label("Tarihi Değiştir", systemImage: "calendar")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("editor.changeDate")
+
+            if let validationMessage {
+                Text(validationMessage)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+                    .accessibilityIdentifier("editor.dateError")
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(uiColor: .secondarySystemBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
         }
     }
 }
@@ -215,6 +317,7 @@ private struct EditorActionCard: View {
     let subtitle: String
     let systemImage: String
     let isPrimary: Bool
+    let accessibilityIdentifier: String
     let action: () -> Void
 
     var body: some View {
@@ -269,6 +372,7 @@ private struct EditorActionCard: View {
             .shadow(color: shadowColor, radius: isPrimary ? 16 : 8, y: isPrimary ? 10 : 4)
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier(accessibilityIdentifier)
     }
 
     private var cardBackground: AnyShapeStyle {
